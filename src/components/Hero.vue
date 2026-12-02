@@ -55,19 +55,32 @@
       </div>
     </div>
 
-    <div class="hero-marquee" aria-label="Scrum Day Nigeria moments">
+    <div
+      class="hero-marquee"
+      ref="marqueeRef"
+      role="region"
+      aria-label="Scrum Day Nigeria moments"
+      @pointerenter="onMarqueeHover(true, $event)"
+      @pointerleave="onMarqueeHover(false, $event)"
+    >
       <svg class="marquee-curve" viewBox="0 0 1440 220" preserveAspectRatio="none" role="presentation" aria-hidden="true">
         <path d="M0,0 L0,46 C320,108 1120,108 1440,46 L1440,0 Z"></path>
       </svg>
-      <div class="marquee-track">
+      <div class="marquee-track" ref="trackRef">
         <img
-          v-for="(img, i) in tripledMarqueeImages"
+          v-for="(item, i) in loopedMarqueeImages"
           :key="i"
-          :src="img.src"
-          :srcset="img.srcset"
-          sizes="(max-width: 640px) 58vw, (max-width: 900px) 280px, 320px"
-          alt="Scrum Day Nigeria"
-          :loading="i < 3 ? 'eager' : 'lazy'"
+          class="marquee-tile"
+          :class="`is-${item.img.shape}`"
+          :data-copy="item.copy"
+          :src="item.img.src"
+          :srcset="item.img.srcset"
+          :sizes="item.img.shape === 'wide'
+            ? '(max-width: 640px) 400px, (max-width: 900px) 538px, 650px'
+            : '(max-width: 640px) 256px, (max-width: 900px) 344px, 416px'"
+          :alt="item.copy === 0 ? item.img.alt : ''"
+          :aria-hidden="item.copy === 0 ? undefined : 'true'"
+          :loading="i < 4 ? 'eager' : 'lazy'"
           :fetchpriority="i < 2 ? 'high' : 'auto'"
           decoding="async"
           @load="$event.target.classList.add('is-loaded')"
@@ -98,8 +111,22 @@ const heroTopRef = ref(null);
 const titleRef = ref(null);
 const actionsRef = ref(null);
 const gridOverlayRef = ref(null);
+const marqueeRef = ref(null);
+const trackRef = ref(null);
 
-const tripledMarqueeImages = [...props.marqueeImages, ...props.marqueeImages, ...props.marqueeImages];
+// Three back-to-back copies: the loop wraps after exactly one copy's width, so the seam is
+// invisible, and the extra copies keep ultrawide screens filled whichever way the strip drifts.
+const loopedMarqueeImages = [0, 1, 2].flatMap((copy) =>
+  props.marqueeImages.map((img) => ({ img, copy }))
+);
+
+// Hovering slows the strip to a stop so people can actually look at a photo; the loop eases
+// towards this target rather than freezing abruptly.
+let marqueeHoverTarget = 1;
+const onMarqueeHover = (hovering, event) => {
+  if (event.pointerType !== 'mouse') return;
+  marqueeHoverTarget = hovering ? 0 : 1;
+};
 
 onMounted(() => {
   const cleanupFns = [];
@@ -137,38 +164,80 @@ onMounted(() => {
     cleanupFns.push(() => window.removeEventListener('scroll', updateGridShift));
   }
 
-  const marqueeTrack = document.querySelector('.marquee-track');
-  if (marqueeTrack && heroRef.value) {
-    const loopDistance = () => marqueeTrack.scrollWidth / 3;
-    let scrollTimeout;
+  // One continuous, JS-driven loop: a slow constant drift, plus a momentum boost from page scroll
+  // that decays smoothly back to the drift (scrolling up briefly runs the strip backwards).
+  // Nothing ever snaps: position is integrated frame by frame and wrapped by exactly one copy.
+  const track = trackRef.value;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (track && marqueeRef.value && !reduceMotion) {
+    const BASE_SPEED = 34; // px per second
+    const SCROLL_GAIN = 2.2; // px of strip travel per px scrolled
+    const BOOST_DECAY = 3.2; // per second; higher settles faster
+    const MAX_BOOST = 900;
 
-    const handleScroll = () => {
-      const heroRect = heroRef.value.getBoundingClientRect();
-      const heroBottom = heroRect.bottom;
+    let copyWidth = 0;
+    const measure = () => {
+      const firstOfSecondCopy = track.querySelector('[data-copy="1"]');
+      copyWidth = firstOfSecondCopy ? firstOfSecondCopy.offsetLeft - track.firstElementChild.offsetLeft : 0;
+    };
+    measure();
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(track);
 
-      if (heroBottom > 0) {
-        const distance = loopDistance();
-        if (!distance) return;
+    let offset = 0;
+    let boost = 0;
+    let hoverFactor = 1;
+    let lastScrollY = window.scrollY;
+    let lastTime = 0;
+    let frame = 0;
+    let visible = true;
 
-        marqueeTrack.style.animation = 'none';
-
-        const scrollOffset = ((window.scrollY * 0.5) % distance + distance) % distance;
-        marqueeTrack.style.transform = `translateX(calc(-33.333% + ${scrollOffset}px))`;
-
-        clearTimeout(scrollTimeout);
-        scrollTimeout = setTimeout(() => {
-          marqueeTrack.style.animation = '';
-          marqueeTrack.style.transform = '';
-        }, 1000);
-      }
+    const onScroll = () => {
+      const dy = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      if (visible) boost = Math.max(-MAX_BOOST, Math.min(MAX_BOOST, boost + dy * SCROLL_GAIN * BOOST_DECAY));
     };
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const tick = (time) => {
+      const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+      lastTime = time;
+      hoverFactor += (marqueeHoverTarget - hoverFactor) * Math.min(1, dt * 4);
+      boost *= Math.exp(-BOOST_DECAY * dt);
+      if (copyWidth > 0) {
+        offset += (BASE_SPEED * hoverFactor + boost) * dt;
+        offset = ((offset % copyWidth) + copyWidth) % copyWidth;
+        // Sit in the middle copy so both directions always have photos queued up.
+        track.style.transform = `translate3d(${-(offset + copyWidth).toFixed(2)}px, 0, 0)`;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (frame) return;
+      lastTime = 0;
+      frame = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    // Don't burn frames while the hero is scrolled out of view.
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else stop();
+    });
+    intersectionObserver.observe(marqueeRef.value);
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    start();
 
     cleanupFns.push(() => {
-      window.removeEventListener('scroll', handleScroll);
-      clearTimeout(scrollTimeout);
+      stop();
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      window.removeEventListener('scroll', onScroll);
     });
   }
 
@@ -428,11 +497,15 @@ onMounted(() => {
 }
 
 .hero-marquee {
+  --tile-h: 520px;
+  --tile-gap: 10px;
   position: relative;
   overflow: hidden;
   margin-top: auto;
   margin-bottom: -74px;
-  background: transparent;
+  /* White, not transparent: the gutters between photos must read as clean white seams all the
+     way down, including the part of the strip that overlaps the next section. */
+  background: #ffffff;
   z-index: 4;
   padding: 0;
   line-height: 0;
@@ -459,33 +532,47 @@ onMounted(() => {
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 0;
+  gap: var(--tile-gap);
   width: max-content;
-  animation: marquee-slide 28s linear infinite;
-  transform: translateX(-33.333%);
   will-change: transform;
 }
 
-.marquee-track img {
-  width: clamp(230px, 19.6vw, 320px);
-  height: 520px;
+/* Alternating wide (5:4) and narrow (4:5) tiles give the strip an editorial rhythm and let group
+   shots keep everyone in frame. The sources are pre-cropped to these exact ratios in index.astro,
+   so object-fit never has to scale them up. */
+.marquee-tile {
+  flex: none;
+  height: var(--tile-h);
+  width: auto;
+  aspect-ratio: 5 / 4;
   object-fit: cover;
-  object-position: center 32%;
-  filter: saturate(1.02) contrast(1.02);
-  position: relative;
   display: block;
-  background: linear-gradient(135deg, #eef1f2, #e2e6e8);
+  background: #e9edee;
   opacity: 0;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.6s ease;
 }
 
-.marquee-track img.is-loaded {
+.marquee-tile.is-narrow {
+  aspect-ratio: 4 / 5;
+}
+
+.marquee-tile.is-loaded {
   opacity: 1;
 }
 
-@keyframes marquee-slide {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* A quiet hover lift lets the eye land on one photo while the strip eases to a stop. */
+@media (hover: hover) and (pointer: fine) {
+  .marquee-track .marquee-tile.is-loaded {
+    transition: opacity 0.6s ease, filter 0.4s ease;
+  }
+
+  .hero-marquee:hover .marquee-tile.is-loaded {
+    filter: saturate(0.85) brightness(0.92);
+  }
+
+  .hero-marquee:hover .marquee-tile.is-loaded:hover {
+    filter: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -514,8 +601,9 @@ onMounted(() => {
     height: 102px;
   }
 
-  .marquee-track img {
-    height: 430px;
+  .hero-marquee {
+    --tile-h: 430px;
+    --tile-gap: 8px;
   }
 }
 
@@ -547,9 +635,9 @@ onMounted(() => {
     background-size: 34px 34px, 34px 34px, 100% 100%;
   }
 
-  .marquee-track img {
-    width: 58vw;
-    height: 340px;
+  .hero-marquee {
+    --tile-h: 320px;
+    --tile-gap: 6px;
   }
 }
 

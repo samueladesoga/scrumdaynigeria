@@ -41,24 +41,39 @@ const tierProps = ticketTiers.map((t) => ({
 }));
 
 // Drop event photos into src/assets/hero-marquee/ to have them picked up here automatically.
-// Resized/re-encoded here (instead of imported raw into Hero.vue) since the marquee only ever
-// displays them at ~320px wide — the source photos were full camera resolution (2.7-4.2MB each).
+// Files are shown in filename order (prefix with 01-, 02-, … to control it) and alternate between
+// a wide 5:4 tile and a narrow 4:5 tile, so put wide group shots on odd numbers and close-up
+// moments on even numbers. Each photo is cropped here to its tile's exact shape at up to 2x the
+// display size, so the browser never has to upscale it (that upscaling is what made them soft).
 const marqueeModules = import.meta.glob('../assets/hero-marquee/*.{jpg,jpeg,png,webp}', {
   eager: true,
   import: 'default',
 });
+const MARQUEE_TILE_HEIGHT = 520; // desktop display height in CSS px; see .marquee-tile in Hero.vue
 const marqueeImages = await Promise.all(
   Object.keys(marqueeModules)
     .sort()
-    .map(async (path) => {
+    .map(async (path, index) => {
+      const shape = index % 2 === 0 ? 'wide' : 'narrow';
+      const aspect = shape === 'wide' ? 5 / 4 : 4 / 5;
+      const width = Math.round(MARQUEE_TILE_HEIGHT * aspect * 2);
       const optimized = await getImage({
         src: marqueeModules[path],
-        width: 640,
-        widths: [320, 640],
+        width,
+        height: Math.round(width / aspect),
+        widths: [0.4, 0.65, 1].map((f) => Math.round(width * f)),
+        fit: 'cover',
+        position: 'center',
         format: 'webp',
-        quality: 68,
+        quality: 80,
       });
-      return { src: optimized.src, srcset: optimized.srcSet.attribute };
+      const name = path.split('/').pop()!.replace(/\.\w+$/, '').replace(/^\d+-/, '').replace(/-/g, ' ');
+      return {
+        src: optimized.src,
+        srcset: optimized.srcSet.attribute,
+        shape,
+        alt: `Scrum Day Nigeria: ${name}`,
+      };
     })
 );
 ---
