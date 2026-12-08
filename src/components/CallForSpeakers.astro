@@ -1,0 +1,175 @@
+---
+// The call for speakers, lit like a stage. Shown while `callForSpeakers.open` is true and the
+// deadline day hasn't ended (see src/lib/call-for-speakers.ts). Content: `callForSpeakers` in site.yaml.
+import { getEntry } from 'astro:content';
+import { openCallForSpeakers } from '../lib/call-for-speakers';
+
+const site = await getEntry('site', 'config');
+const cfs = openCallForSpeakers(site?.data.callForSpeakers);
+---
+
+{
+  cfs && (
+    <section class="cfs" id="call-for-speakers" aria-labelledby="cfs-title" data-expires={cfs.closesAt}>
+      <div class="container grid">
+        <div class="copy">
+          <p class="deadline">
+            <span class="live" aria-hidden="true" />
+            Submissions close <strong>{cfs.displayDeadline}</strong>
+          </p>
+          <h2 id="cfs-title" class="display">{cfs.heading}</h2>
+          <p class="body">{cfs.body}</p>
+        </div>
+        <div class="aside">
+          {cfs.lookingFor.length > 0 && (
+            <>
+              <p class="aside-label">What we’re looking for</p>
+              <ol>
+                {cfs.lookingFor.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ol>
+            </>
+          )}
+          <a class="btn submit" href={cfs.url} target="_blank" rel="noopener noreferrer">
+            {cfs.ctaLabel} <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .cfs {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(96px, 11vw, 160px) 0;
+    border-block: 1px solid var(--line);
+  }
+
+  .cfs::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 90% at 85% 50%, rgb(241 91 48 / 50%), transparent 65%),
+      radial-gradient(40% 60% at 70% 110%, rgb(209 226 126 / 12%), transparent 70%);
+    pointer-events: none;
+  }
+
+  .grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+  }
+
+  .copy {
+    grid-column: 1 / 8;
+  }
+
+  .aside {
+    grid-column: 9 / 13;
+    align-self: end;
+  }
+
+  .deadline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 32px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgb(5 9 9 / 50%);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .deadline strong {
+    color: var(--brand-lime);
+  }
+
+  .live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-lime);
+    box-shadow: 0 0 12px var(--brand-lime);
+    animation: pulse 1.6s infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live {
+      animation: none;
+    }
+  }
+
+  h2 {
+    font-size: clamp(52px, 7.4vw, 116px);
+    max-width: 10ch;
+  }
+
+  .body {
+    max-width: 48ch;
+    margin: 28px 0 0;
+    font-size: 18px;
+    color: #d6dbd8;
+  }
+
+  .aside-label {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  ol {
+    list-style: none;
+    counter-reset: c;
+    margin: 0 0 36px;
+    padding: 0;
+  }
+
+  li {
+    counter-increment: c;
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid rgb(243 239 230 / 25%);
+    font-size: 17px;
+  }
+
+  li::before {
+    content: counter(c, decimal-leading-zero);
+    font-variant-numeric: tabular-nums;
+    color: var(--brand-primary-hi);
+  }
+
+  .submit {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .submit:hover {
+    background: #fff;
+  }
+
+  @media (max-width: 900px) {
+    .copy,
+    .aside {
+      grid-column: 1 / -1;
+    }
+
+    .aside {
+      margin-top: 24px;
+    }
+  }
+</style>

@@ -1,18 +1,48 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/*
+ * Design tokens — dark "stage" theme.
+ * Brand hues are sampled from the Scrum Day Nigeria logo; the dark surfaces are teal-tinted
+ * (never flat #000) so large areas read like print rather than an empty screen.
+ * Orange is the action colour: buttons, the hero glow, the call for speakers, the featured ticket.
+ * Lime is reserved for "live"/deadline highlights.
+ */
 :root {
-  /* Sampled directly from the Scrum Day Nigeria logo (Asset 1@300x.png). */
   --brand-primary: #f15b30;
   --brand-primary-dark: #d8481f;
+  --brand-primary-hi: #ff7a4d;
   --brand-teal: #0e494f;
   --brand-teal-deep: #082f33;
   --brand-lime: #d1e27e;
   --brand-ink: #1f1b19;
+
+  --bg: #050909; /* page */
+  --surface-1: #0b1413; /* raised band */
+  --surface-2: #111d1c; /* cards */
+  --line: rgb(243 239 230 / 12%);
+  --text: #f3efe6; /* warm white */
+  --text-muted: #9aa6a4;
+  --text-dim: #66716f;
+
+  --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+
+  --page-max: 1280px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --radius: 4px;
+  --radius-lg: 8px;
+  --header-h: 76px;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
 }
 
 html,
@@ -25,9 +55,34 @@ body {
 }
 
 body {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  color: var(--brand-ink);
-  background: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fine film grain over the dark surfaces. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+::selection {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 img,
@@ -39,9 +94,140 @@ a {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+
 .container {
-  width: min(1120px, 92%);
+  width: 100%;
+  max-width: var(--page-max);
   margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- shared type ---------- */
+
+/* Condensed, heavy display headline. */
+.display {
+  font-family: var(--font-sans);
+  font-variation-settings: "wdth" 80;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-wrap: balance;
+  margin: 0;
+}
+
+/* Serif italic for a single word of emphasis inside a display headline. */
+.accent-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Small sentence-case section label, used only where it helps orientation. */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.section-label::before {
+  content: "";
+  width: 18px;
+  height: 1.5px;
+  background: var(--brand-primary);
+}
+
+/* ---------- inner-page intro (schedule, speakers, blog, …) ---------- */
+
+.page-intro {
+  position: relative;
+  padding: clamp(72px, 9vw, 128px) 0 clamp(40px, 5vw, 64px);
+  overflow: hidden;
+}
+
+/* Faint stage-light glow behind the page title. */
+.page-intro::before {
+  content: "";
+  position: absolute;
+  inset: -40% 30% auto -20%;
+  height: 120%;
+  background: radial-gradient(closest-side, rgb(241 91 48 / 16%), transparent);
+  pointer-events: none;
+}
+
+.page-intro .container {
+  position: relative;
+}
+
+.page-intro h1 {
+  margin-top: 16px;
+  font-size: clamp(52px, 8vw, 112px);
+}
+
+.page-intro .lead {
+  margin: 24px 0 0;
+  max-width: 52ch;
+  font-size: clamp(18px, 1.6vw, 21px);
+  color: #c9d0cd;
+}
+
+.page-body {
+  padding: 0 0 clamp(80px, 10vw, 140px);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: 600 16px/1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+
+.btn-primary {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-primary-hi);
+  box-shadow: 0 10px 40px -8px rgb(241 91 48 / 70%);
+}
+
+.btn-ghost {
+  border-color: rgb(243 239 230 / 35%);
+  color: var(--text);
+  background: transparent;
+}
+
+.btn-ghost:hover {
+  border-color: var(--text);
+  background: rgb(243 239 230 / 6%);
+}
+
+.btn .arrow {
+  transition: transform 0.2s;
+}
+
+.btn:hover .arrow {
+  transform: translateX(4px);
 }
 
 .sr-only {
@@ -58,4 +244,10 @@ a {
 .prose :where(code):not(:where([class~="not-prose"] *))::before,
 .prose :where(code):not(:where([class~="not-prose"] *))::after {
   content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

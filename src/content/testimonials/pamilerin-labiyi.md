@@ -2,6 +2,7 @@
 name: "Pamilerin Labiyi"
 role: "Senior Technology Consultant"
 company: "KPMG Nigeria"
+pullQuote: "You shouldn't wait until it's time for QA or testing. You should shift everything left."
 order: 4
 ---
 

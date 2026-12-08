@@ -45,6 +45,10 @@ const testimonials = defineCollection({
       role: z.string(),
       company: z.string().optional(),
       image: image().optional(),
+      // Homepage shows only testimonials with a pullQuote: a short excerpt, quoted word for word
+      // from the body. `featured` makes one of them the large headline quote.
+      pullQuote: z.string().optional(),
+      featured: z.boolean().default(false),
       order: z.number().default(99),
     }),
 });
@@ -222,7 +226,7 @@ const venuePhotos = defineCollection({
 
 const site = defineCollection({
   loader: file('./src/content/site.yaml'),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     eventName: z.string(),
     theme: z.string(),
     tagline: z.string(),
@@ -277,6 +281,12 @@ const site = defineCollection({
     // Fallback text after "In partnership with" in the hero, shown until a partner has `hero: true`
     // (then their logos replace it). Omit to hide the line while no hero partners exist.
     heroPartnersNote: z.string().optional(),
+    // Homepage hero: a full-bleed event photo behind the headline, an optional word of the theme
+    // to set in serif italic (must appear in `theme`), and a one-sentence intro under the headline.
+    heroImage: image().optional(),
+    heroImageAlt: z.string().optional(),
+    themeEmphasis: z.string().optional(),
+    heroIntro: z.string().optional(),
     highlightsVideoId: z.string().optional(), // YouTube video id for the "aftermovie" card; omit to hide it
     ticketsIncluded: z.array(z.string()).default([]),
   }),

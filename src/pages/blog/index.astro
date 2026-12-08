@@ -13,112 +13,132 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 <Layout title="Blog" description="News and updates from Scrum Day Nigeria.">
   <Header nav={site!.data.nav} ticketUrl={site!.data.ticketUrl} />
 
-  <main class="blog-page">
-    <div class="container">
-      <p class="eyebrow">Blog</p>
-      <h1>News &amp; Updates</h1>
-
-      <div class="post-grid">
-        {posts.map((post) => (
-          <a href={`/blog/${post.id}`} class="post-card">
-            <Image src={post.data.coverImage} alt={post.data.title} width={600} height={315} class="cover" />
-            <div class="post-body">
-              <p class="category">{post.data.category}</p>
-              <h2>{post.data.title}</h2>
-              <p class="date">
-                {post.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </p>
-            </div>
-          </a>
-        ))}
+  <main>
+    <section class="page-intro">
+      <div class="container">
+        <span class="section-label">Blog</span>
+        <h1 class="display">News &amp; ideas</h1>
+        <p class="lead">Announcements, speaker stories and practical writing on flow, value and agentic teams.</p>
       </div>
+    </section>
 
-      {posts.length === 0 && <p class="empty-note">No posts yet.</p>}
-    </div>
+    <section class="page-body">
+      <div class="container">
+        <div class="post-grid">
+          {posts.map((post, i) => (
+            <a href={`/blog/${post.id}`} class:list={['post-card', { lead: i === 0 }]}>
+              <div class="cover-wrap">
+                <Image src={post.data.coverImage} alt="" widths={[480, 800, 1200]} sizes={i === 0 ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 900px) 100vw, 33vw'} class="cover" />
+              </div>
+              <div class="post-body">
+                <p class="category">{post.data.category}</p>
+                <h2>{post.data.title}</h2>
+                <p class="date">
+                  {post.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        {posts.length === 0 && <p class="empty-note">No posts yet.</p>}
+      </div>
+    </section>
   </main>
 </Layout>
 
 <style>
-.blog-page {
-  background: #ffffff;
-  min-height: 100vh;
-  padding: 3.4rem 0 4.6rem;
-}
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 24px;
+  }
 
-.eyebrow {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--brand-primary, #f15b30);
-}
+  .post-card {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+  }
 
-h1 {
-  margin: 0.4rem 0 0;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  color: #1f2429;
-}
+  .post-card.lead {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 40px;
+    align-items: end;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--line);
+  }
 
-.post-grid {
-  margin-top: 2.4rem;
-  display: grid;
-  gap: 1.4rem;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-}
+  .cover-wrap {
+    overflow: hidden;
+    border-radius: 6px;
+    outline: 1px solid var(--line);
+  }
 
-.post-card {
-  display: block;
-  text-decoration: none;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid #e6e6e6;
-  background: #ffffff;
-  box-shadow: 0 14px 28px rgba(49, 31, 21, 0.08);
-  transition: transform 200ms ease, box-shadow 200ms ease;
-}
+  .post-card :global(.cover) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 0.6s;
+  }
 
-.post-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 20px 36px rgba(49, 31, 21, 0.12);
-}
+  .post-card:hover :global(.cover) {
+    transform: scale(1.03);
+  }
 
-.post-card :global(.cover) {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
+  .post-body {
+    padding-top: 18px;
+  }
 
-.post-body {
-  padding: 1.1rem 1.2rem 1.3rem;
-}
+  .category {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-primary);
+  }
 
-.category {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--brand-primary, #f15b30);
-}
+  .post-body h2 {
+    margin: 8px 0 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    transition: color 0.2s;
+  }
 
-.post-body h2 {
-  margin: 0.4rem 0 0;
-  font-size: 1.1rem;
-  color: #1f2429;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
-}
+  .lead .post-body h2 {
+    font-size: clamp(30px, 3.4vw, 48px);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 85;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
 
-.date {
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
-  color: #6a5f57;
-}
+  .post-card:hover h2 {
+    color: var(--brand-primary-hi);
+  }
 
-.empty-note {
-  margin-top: 2rem;
-  color: #6a5f57;
-}
+  .date {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+
+  .empty-note {
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .post-grid,
+    .post-card.lead {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .post-card.lead {
+      gap: 0;
+    }
+  }
 </style>

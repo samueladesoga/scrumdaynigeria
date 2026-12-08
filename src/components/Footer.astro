@@ -1,105 +1,192 @@
 ---
+import { openCallForSpeakers } from '../lib/call-for-speakers';
+
 interface Props {
   site: {
     eventName: string;
+    displayDate: string;
     venueName: string;
     venueAddress: string;
     contactEmail: string;
     eventDate: Date;
+    ticketUrl: string;
+    social: { instagram?: string; linkedin?: string; twitter?: string; facebook?: string };
+    callForSpeakers?: { open: boolean; url: string; deadline: Date };
   };
 }
 
 const { site } = Astro.props;
 // Match the edition year in the branding (e.g. "Scrum Day Nigeria 2027"), not the build year.
 const year = site.eventDate.getUTCFullYear();
+const brandName = site.eventName.replace(new RegExp(`\\s*${year}$`), '');
+const [firstLine, ...rest] = brandName.split(' ');
+const wordmark = { top: [firstLine, rest.shift()].filter(Boolean).join(' '), bottom: rest.join(' ') };
+
+const cfs = openCallForSpeakers(site.callForSpeakers);
+
+const socials = [
+  { label: 'LinkedIn', href: site.social.linkedin },
+  { label: 'Instagram', href: site.social.instagram },
+  { label: 'X (Twitter)', href: site.social.twitter },
+  { label: 'Facebook', href: site.social.facebook },
+].filter((s): s is { label: string; href: string } => Boolean(s.href));
 ---
 
 <footer class="site-footer" id="contact">
-  <div class="container footer-grid">
-    <div>
-      <p class="footer-brand">{site.eventName}</p>
-      <p class="footer-copy">Flow and Value in the agentic enterprise.</p>
+  <div class="container">
+    <p class="wordmark display" aria-label={site.eventName}>
+      {wordmark.top}<br />{wordmark.bottom} <span>{year}</span>
+    </p>
+
+    <div class="cols">
+      <div>
+        <p class="title">{site.displayDate}</p>
+        <p>{site.venueName}<br />{site.venueAddress}</p>
+        <p class="org">
+          Organised by
+          <a href="https://www.valuehut.co/" target="_blank" rel="noopener noreferrer">
+            <img src="/valuehut-logo-light.svg" alt="ValueHut Consulting" height="22" />
+          </a>
+        </p>
+      </div>
+      <div>
+        <p class="title">Event</p>
+        <ul>
+          <li><a href="/schedule">Schedule</a></li>
+          <li><a href="/speakers">Speakers</a></li>
+          <li><a href={site.ticketUrl}>Tickets</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="title">Get involved</p>
+        <ul>
+          {cfs && <li data-expires={cfs.closesAt}><a href={cfs.url} target="_blank" rel="noopener noreferrer">Speak at Scrum Day</a></li>}
+          <li><a href={`mailto:${site.contactEmail}?subject=Partnership`}>Partner with us</a></li>
+          <li><a href="/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="title">Contact</p>
+        <ul>
+          <li><a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></li>
+          {socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}
+        </ul>
+      </div>
     </div>
 
-    <div>
-      <p class="footer-title">Venue</p>
-      <p>{site.venueName}</p>
-      <p>{site.venueAddress}</p>
+    <div class="base">
+      <p>&copy; {year} Scrum Day Nigeria. All rights reserved.</p>
     </div>
-
-    <div>
-      <p class="footer-title">Links</p>
-      <ul class="footer-links">
-        <li><a href="/speakers">Speakers</a></li>
-        <li><a href="/schedule">Schedule</a></li>
-        <li><a href="/blog">Blog</a></li>
-        <li><a href={`mailto:${site.contactEmail}`}>Contact</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="container footer-bottom">
-    <p>&copy; {year} Scrum Day Nigeria. All rights reserved.</p>
   </div>
 </footer>
 
 <style>
-.site-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  background: var(--brand-teal-deep, #082f33);
-  color: #eef1f2;
-}
-
-.footer-grid {
-  padding: 2.2rem 0 1.1rem;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
-  gap: 1rem;
-}
-
-.footer-brand {
-  margin: 0;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.footer-copy {
-  color: #b2b9bc;
-  max-width: 42ch;
-}
-
-.footer-title {
-  margin: 0 0 0.45rem;
-  font-weight: 800;
-}
-
-.footer-links {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.35rem;
-}
-
-.footer-links a {
-  text-decoration: none;
-  color: #b2b9bc;
-}
-
-.footer-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 0.95rem 0 1.3rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  color: #b2b9bc;
-}
-
-@media (max-width: 900px) {
-  .footer-grid {
-    grid-template-columns: 1fr;
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(80px, 10vw, 120px) 0 40px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text-muted);
+    font-size: 15px;
   }
-}
+
+  /* Warm stage-light glow rising from the bottom edge. */
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -40%;
+    width: 120%;
+    height: 90%;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgb(241 91 48 / 24%), transparent);
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+  }
+
+  .wordmark {
+    color: var(--text);
+    font-size: clamp(60px, 11.5vw, 176px);
+    font-variation-settings: 'wdth' 76;
+    letter-spacing: -0.045em;
+    line-height: 0.88;
+  }
+
+  .wordmark span {
+    color: var(--brand-primary);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 24px;
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .cols p {
+    margin: 0 0 8px;
+  }
+
+  .title {
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 12px !important;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li a {
+    display: inline-block;
+    padding: 3px 0;
+  }
+
+  a {
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+
+  .org {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px !important;
+    font-size: 13px;
+  }
+
+  .org img {
+    display: block;
+    height: 22px;
+    width: auto;
+  }
+
+  .base {
+    margin-top: 64px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .base p {
+    margin: 0;
+  }
+
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 40px;
+    }
+  }
 </style>

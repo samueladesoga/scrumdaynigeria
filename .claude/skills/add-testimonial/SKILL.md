@@ -21,11 +21,17 @@ the `testimonials` schema in `src/content.config.ts`. The Markdown body is the q
    role: "Their Title"
    company: "Their Company" # optional
    image: "../../assets/testimonials/<kebab-name>.jpg" # optional
+   pullQuote: "One short sentence, copied word for word from the quote below." # optional
+   featured: false # optional; true = the large headline quote on the homepage (keep only one)
    order: 2
    ---
 
    The quote text goes here as the Markdown body.
    ```
+
+   The homepage only shows testimonials that have a `pullQuote` (the featured one large, up to
+   three more beside it). Pick a short, punchy excerpt and quote it exactly; never paraphrase
+   someone's words. Avoid featuring "Anonymous" entries.
 
 4. Run `npm run build` to confirm it validates.
 5. This section is hidden automatically on the homepage if no testimonial files exist, so adding

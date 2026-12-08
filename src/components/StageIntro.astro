@@ -1,354 +1,198 @@
 ---
+// "Why this year" statement plus the highlights video. The video is a click-to-play poster (the
+// YouTube player only loads when someone presses play), which keeps the page fast and quiet.
 import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import poster from '../assets/event-photos/01-stage-welcome-group.jpg';
 
 const site = await getEntry('site', 'config');
 const videoId = site?.data.highlightsVideoId;
-const embedUrl = videoId
-  ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=1&modestbranding=1&rel=0`
-  : null;
-const watchUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : null;
+const year = site!.data.eventDate.getUTCFullYear();
 ---
 
-<section class="noise-stage" aria-labelledby="noise-stage-title">
-  <div class="noise-shell container">
-    <span class="noise-kicker reveal-line" style="--reveal-delay: 0s;">Beyond The Hype</span>
-    <h2 id="noise-stage-title" class="noise-title reveal-line" style="--reveal-delay: 0.12s;">
-      Hear Directly From
-      <span>Teams Building with AI</span>
-    </h2>
-    <p class="noise-copy reveal-line" style="--reveal-delay: 0.24s;">
-      As AI changes the speed and shape of work, how do organisations improve flow across the whole value chain so that greater throughput translates into greater value — rather than simply moving the bottleneck!
-    </p>
-    {embedUrl && (
-      <article class="video-card" aria-label="Highlights teaser">
-        <iframe
-          class="video-frame"
-          src={embedUrl}
-          title="Scrum Day Nigeria highlights"
-          loading="lazy"
-          aria-label="Scrum Day Nigeria highlights"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen
-        ></iframe>
-        <a class="video-pill" href={watchUrl} target="_blank" rel="noopener noreferrer" aria-label="Watch highlights on YouTube">Watch 2026 Highlights</a>
-      </article>
-    )}
-  </div>
+<section class="statement" aria-labelledby="statement-title">
+  <div class="container grid">
+    <div class="side">
+      <span class="section-label">Why {year}</span>
+    </div>
+    <div class="main">
+      <h2 id="statement-title" class="big">
+        AI is changing the speed and shape of work.{' '}
+        <span class="dim">But faster output doesn’t mean more value. If you only speed up one team, you just move the bottleneck.</span>{' '}
+        Scrum Day Nigeria is a day about improving flow across the whole value chain.
+      </h2>
 
-  <div class="decor decor-left" aria-hidden="true"></div>
-  <div class="decor decor-right" aria-hidden="true"></div>
-  <div class="cross cross-left" aria-hidden="true"></div>
-  <div class="cross cross-right" aria-hidden="true"></div>
-  <div class="noise-dot noise-dot-a" aria-hidden="true"></div>
-  <div class="noise-dot noise-dot-b" aria-hidden="true"></div>
-  <div class="noise-arc noise-arc-a" aria-hidden="true"></div>
-  <div class="noise-arc noise-arc-b" aria-hidden="true"></div>
+      {
+        videoId && (
+          <div class="video" data-video={videoId}>
+            <Image src={poster} alt="" widths={[640, 960, 1280, 1600]} sizes="(max-width: 900px) 100vw, 900px" loading="lazy" />
+            <button type="button" class="play" aria-label={`Play the ${year - 1} highlights video`}>
+              <span class="play-icon" aria-hidden="true" />
+              <span class="play-text">
+                Watch the {year - 1} highlights
+                <small>Video · YouTube</small>
+              </span>
+            </button>
+          </div>
+        )
+      }
+    </div>
+  </div>
 </section>
 
 <script>
-  const noiseStage = document.querySelector('.noise-stage');
-
-  if (noiseStage) {
-    const stageObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          noiseStage.classList.add('is-visible');
-        }
-      },
-      { threshold: 0.25 }
-    );
-
-    stageObserver.observe(noiseStage);
-  }
+  document.querySelectorAll<HTMLElement>('.statement .video').forEach((el) => {
+    el.querySelector('button')?.addEventListener('click', () => {
+      const id = el.dataset.video;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+      iframe.title = 'Scrum Day Nigeria highlights';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      el.replaceChildren(iframe);
+      el.classList.add('is-playing');
+    });
+  });
 </script>
 
 <style>
-.noise-stage {
-  position: relative;
-  overflow: hidden;
-  background-color: #0e494f;
-  background-image: linear-gradient(180deg, #0e494f 0%, #0a3438 42%, #082f33 100%);
-  background-size: 130% 130%;
-  color: #eef3f6;
-  margin-top: -120px;
-  padding: 260px 0 3.8rem;
-  clip-path: polygon(
-    0 16%, 8% 14%, 22% 12%, 36% 10%, 50% 9%, 64% 10%, 78% 12%, 92% 14%, 100% 16%, 100% 100%, 0 100%
-  );
-  animation: gradient-shift 12.9s ease-in-out infinite alternate;
-}
-
-.noise-shell {
-  position: relative;
-  z-index: 2;
-  padding-top: 5.6rem;
-  text-align: center;
-}
-
-.noise-kicker {
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  font-size: 0.88rem;
-  color: #d2d9dd;
-  font-weight: 700;
-}
-
-.noise-title {
-  margin: 0.7rem auto 0;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
-  font-size: clamp(2rem, 5vw, 3.7rem);
-  line-height: 1.02;
-  text-transform: uppercase;
-  font-weight: 500;
-  max-width: 17ch;
-}
-
-.noise-title span {
-  color: var(--brand-primary, #f15b30);
-}
-
-.noise-copy {
-  margin: 0.85rem auto 0;
-  font-size: clamp(1rem, 1.55vw, 1.75rem);
-  color: #d7dde2;
-  max-width: 45ch;
-}
-
-.video-card {
-  margin: 1.6rem auto 0;
-  max-width: min(920px, 92%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-  background: rgba(0, 0, 0, 0.3);
-  padding: 0.6rem;
-  position: relative;
-}
-
-.video-frame {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-}
-
-.video-pill {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  background: rgba(17, 17, 17, 0.86);
-  color: #fff;
-  text-decoration: none;
-  border-radius: 999px;
-  padding: 0.72rem 1.2rem;
-  font-weight: 700;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.26);
-}
-
-.reveal-line {
-  opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  filter: blur(8px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.75, 0.2, 1), filter 0.8s ease;
-  transition-delay: var(--reveal-delay, 0s);
-  will-change: opacity, transform, filter;
-}
-
-.noise-stage.is-visible .reveal-line {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  filter: blur(0);
-}
-
-.decor {
-  position: absolute;
-  border-radius: 999px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.decor-left {
-  width: 500px;
-  height: 500px;
-  border: 26px solid rgba(241, 91, 48, 0.75);
-  left: -260px;
-  top: 370px;
-  box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.74), inset 0 0 0 44px rgba(0, 0, 0, 0.4);
-  animation: float-left 6.4s ease-in-out infinite;
-}
-
-.decor-right {
-  width: 580px;
-  height: 580px;
-  border: 38px solid rgba(241, 91, 48, 0.74);
-  right: -200px;
-  top: 150px;
-  box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.28);
-  animation: float-right 7.9s ease-in-out infinite;
-}
-
-.cross {
-  position: absolute;
-  width: 95px;
-  height: 95px;
-  opacity: 0.6;
-  z-index: 1;
-}
-
-.cross::before,
-.cross::after {
-  content: "";
-  position: absolute;
-  background: rgba(241, 91, 48, 0.72);
-}
-
-.cross::before {
-  width: 2px;
-  height: 100%;
-  left: 50%;
-  top: 0;
-}
-
-.cross::after {
-  height: 2px;
-  width: 100%;
-  top: 50%;
-  left: 0;
-}
-
-.cross-left {
-  left: 50px;
-  bottom: 120px;
-  animation: cross-pulse 3.3s ease-in-out infinite;
-}
-
-.cross-right {
-  right: 70px;
-  top: 260px;
-  animation: cross-pulse 3.7s ease-in-out infinite;
-}
-
-.noise-dot {
-  position: absolute;
-  border-radius: 999px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.noise-dot-a {
-  width: 18px;
-  height: 18px;
-  left: 22%;
-  top: 190px;
-  background: var(--brand-lime, #d1e27e);
-  box-shadow: 0 0 0 10px rgba(209, 226, 126, 0.18);
-  animation: dot-bob 3.6s ease-in-out infinite;
-}
-
-.noise-dot-b {
-  width: 28px;
-  height: 28px;
-  right: 19%;
-  bottom: 170px;
-  background: rgba(241, 91, 48, 0.9);
-  box-shadow: 0 0 0 12px rgba(255, 255, 255, 0.08);
-  animation: dot-bob 4.3s ease-in-out infinite reverse;
-}
-
-.noise-arc {
-  position: absolute;
-  pointer-events: none;
-  z-index: 1;
-  border: 3px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-}
-
-.noise-arc-a {
-  width: 180px;
-  height: 180px;
-  right: 24%;
-  top: 120px;
-  border-left-color: transparent;
-  border-bottom-color: transparent;
-  transform: rotate(14deg);
-  animation: arc-sway 5.6s ease-in-out infinite;
-}
-
-.noise-arc-b {
-  width: 120px;
-  height: 120px;
-  left: 10%;
-  bottom: 90px;
-  border-right-color: transparent;
-  border-top-color: transparent;
-  transform: rotate(-18deg);
-  opacity: 0.45;
-  animation: arc-sway 5s ease-in-out infinite reverse;
-}
-
-@keyframes gradient-shift {
-  0% { background-position: 0% 35%; }
-  100% { background-position: 100% 65%; }
-}
-
-@keyframes float-left {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(10px, -10px, 0) rotate(2deg); }
-}
-
-@keyframes float-right {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(-12px, 12px, 0) rotate(-2deg); }
-}
-
-@keyframes cross-pulse {
-  0%, 100% { opacity: 0.45; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.06); }
-}
-
-@keyframes dot-bob {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(0, -10px, 0) scale(1.08); }
-}
-
-@keyframes arc-sway {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(14deg); }
-  50% { transform: translate3d(0, -8px, 0) rotate(8deg); }
-}
-
-@media (max-width: 900px) {
-  .noise-stage {
-    margin-top: -120px;
-    padding-top: 120px;
-    clip-path: polygon(
-      0 14%, 8% 12%, 22% 10%, 36% 8%, 50% 7%, 64% 8%, 78% 10%, 92% 12%, 100% 14%, 100% 100%, 0 100%
-    );
+  .statement {
+    padding: clamp(96px, 11vw, 160px) 0;
   }
 
-  .noise-shell {
-    padding-top: 4.6rem;
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
   }
 
-  .decor-right {
-    width: 360px;
-    height: 360px;
-    border-width: 24px;
-    right: -140px;
-    top: 260px;
+  .side {
+    grid-column: 1 / 4;
   }
 
-  .decor-left {
-    width: 320px;
-    height: 320px;
-    border-width: 16px;
-    left: -160px;
-    top: 460px;
+  .main {
+    grid-column: 4 / 13;
   }
 
-}
+  .big {
+    margin: 0;
+    font-size: clamp(30px, 3.6vw, 54px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+  }
+
+  .dim {
+    color: var(--text-dim);
+  }
+
+  .video {
+    position: relative;
+    margin-top: 64px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+    outline: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+
+  .video :global(img),
+  .video :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .video :global(img) {
+    object-fit: cover;
+    transition: transform 0.8s;
+  }
+
+  .video:not(.is-playing)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(5 9 9 / 85%), rgb(5 9 9 / 0%) 55%);
+    pointer-events: none;
+  }
+
+  .video:hover :global(img) {
+    transform: scale(1.03);
+  }
+
+  .play {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    padding: 32px 36px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: 600 18px/1.3 var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .play-icon {
+    position: relative;
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--brand-primary);
+    box-shadow: 0 0 0 10px rgb(241 91 48 / 20%), 0 0 60px rgb(241 91 48 / 60%);
+    transition: transform 0.2s;
+  }
+
+  .play-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 52%;
+    transform: translate(-40%, -50%);
+    border-left: 18px solid #fff;
+    border-top: 11px solid transparent;
+    border-bottom: 11px solid transparent;
+  }
+
+  .play:hover .play-icon {
+    transform: scale(1.06);
+  }
+
+  .play-text {
+    padding-bottom: 12px;
+  }
+
+  .play small {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .side,
+    .main {
+      grid-column: 1 / -1;
+    }
+
+    .video {
+      margin-top: 40px;
+    }
+
+    .play {
+      padding: 20px;
+      font-size: 16px;
+    }
+
+    .play-icon {
+      width: 56px;
+      height: 56px;
+    }
+  }
 </style>

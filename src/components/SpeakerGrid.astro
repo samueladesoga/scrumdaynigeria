@@ -1,0 +1,142 @@
+---
+// Grid of speaker cards. While the line-up is still short, it is padded with "To be announced"
+// slots and, if the call for speakers is open, a card inviting submissions, so the section never
+// looks empty.
+import type { CollectionEntry } from 'astro:content';
+import SpeakerCard from './SpeakerCard.astro';
+
+interface Props {
+  speakers: CollectionEntry<'speakers'>[];
+  cfs?: { url: string; displayDeadline: string; ctaLabel: string; closesAt: number };
+  /** Fill the grid up to this many cards with placeholders (including the call-for-speakers card). */
+  minSlots?: number;
+}
+
+const { speakers, cfs, minSlots = 4 } = Astro.props;
+const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
+---
+
+<div class="speaker-grid">
+  {
+    speakers.map((s) => (
+      <SpeakerCard
+        name={s.data.name}
+        role={s.data.role}
+        company={s.data.company}
+        image={s.data.image}
+        type={s.data.type}
+        linkedin={s.data.linkedin}
+      />
+    ))
+  }
+  {
+    Array.from({ length: placeholders }, () => (
+      <div class="slot" aria-hidden="true">
+        <div class="silhouette" />
+        <span class="tag">To be announced</span>
+      </div>
+    ))
+  }
+  {
+    cfs && (
+      <a class="slot cfs" href={cfs.url} target="_blank" rel="noopener noreferrer" data-expires={cfs.closesAt}>
+        <div>
+          <p class="cfs-title">Could it be you?</p>
+          <p class="cfs-note">The call for speakers closes {cfs.displayDeadline}.</p>
+        </div>
+        <span class="cfs-link">
+          {cfs.ctaLabel} <span aria-hidden="true">→</span>
+        </span>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .speaker-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .slot {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #16211f, #0b1312);
+    outline: 1px solid var(--line);
+  }
+
+  .silhouette {
+    position: absolute;
+    inset: 18% 18% 0;
+    background:
+      radial-gradient(circle at 50% 22%, #1f2c2a 0 19%, transparent 19.5%),
+      radial-gradient(ellipse 60% 48% at 50% 100%, #1f2c2a 0 98%, transparent 100%);
+  }
+
+  .tag {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    padding: 4px 9px;
+    border-radius: 3px;
+    background: rgb(241 91 48 / 85%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .cfs {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px;
+    background:
+      radial-gradient(120% 80% at 100% 100%, rgb(241 91 48 / 35%), transparent 60%),
+      var(--surface-2);
+    color: var(--text);
+    text-decoration: none;
+    transition: outline-color 0.2s;
+  }
+
+  .cfs:hover {
+    outline-color: rgb(241 91 48 / 60%);
+  }
+
+  .cfs-title {
+    margin: 0;
+    font-size: clamp(24px, 2.2vw, 30px);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 85;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .cfs-note {
+    margin: 12px 0 0;
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  .cfs-link {
+    display: inline-flex;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--brand-primary);
+  }
+
+  @media (max-width: 1000px) {
+    .speaker-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .speaker-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+</style>

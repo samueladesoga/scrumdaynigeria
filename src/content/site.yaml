@@ -2,6 +2,13 @@
 config:
   eventName: Scrum Day Nigeria 2027
   theme: "Flow and Value in the Agentic Enterprise"
+  themeEmphasis: "Agentic" # this word of the theme is set in serif italic in the hero
+  heroIntro: "A one-day conference for product, delivery and engineering leaders putting AI to work, with real implementations, not slideware."
+  # Full-bleed hero photo. Pick a wide (landscape) shot of a full room; the left side sits under the
+  # headline and gets darkened, so keep the main subject centre/right. Event photos live in
+  # src/assets/event-photos/.
+  heroImage: "../assets/event-photos/05-panel-audience-wide.jpg"
+  heroImageAlt: "A packed ballroom watching a panel on the main stage at Scrum Day Nigeria"
   tagline: "Flow and Value in the Agentic Enterprise."
   eventDate: 2027-04-15
   displayDate: "15th April, 2027"
@@ -35,8 +42,6 @@ config:
     linkedin: "https://linkedin.com/company/scrumdaynigeria"
 
   nav:
-    - label: Home
-      href: /
     - label: Schedule
       href: /schedule
     - label: Speakers
@@ -52,7 +57,7 @@ config:
     url: "https://docs.google.com/forms/d/e/1FAIpQLScb5TnoAwGqHqHyFeAdiB5mFF6lHa4hYys9BHZeoUwDRRUAtQ/viewform"
     deadline: 2026-12-11
     displayDeadline: "11th December, 2026"
-    heading: "Your Story Belongs On This Stage"
+    heading: "Your story belongs on this stage."
     body: "We're looking for practitioners from across the agentic enterprise — individuals, teams and organisations weaving AI into how work gets done. Bring real implementations, not slideware."
     lookingFor:
       - "Real implementations — the wins and the failures"
