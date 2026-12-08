@@ -7,7 +7,7 @@ import SpeakerCard from './SpeakerCard.astro';
 
 interface Props {
   speakers: CollectionEntry<'speakers'>[];
-  cfs?: { url: string; displayDeadline: string; ctaLabel: string };
+  cfs?: { url: string; displayDeadline: string; ctaLabel: string; closesAt: number };
   /** Fill the grid up to this many cards with placeholders (including the call-for-speakers card). */
   minSlots?: number;
 }
@@ -39,7 +39,7 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
   }
   {
     cfs && (
-      <a class="slot cfs" href={cfs.url} target="_blank" rel="noopener noreferrer">
+      <a class="slot cfs" href={cfs.url} target="_blank" rel="noopener noreferrer" data-expires={cfs.closesAt}>
         <div>
           <p class="cfs-title">Could it be you?</p>
           <p class="cfs-note">The call for speakers closes {cfs.displayDeadline}.</p>

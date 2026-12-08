@@ -3,12 +3,12 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import SpeakerGrid from '../components/SpeakerGrid.astro';
 import { getCollection, getEntry } from 'astro:content';
+import { openCallForSpeakers } from '../lib/call-for-speakers';
 
 const site = await getEntry('site', 'config');
 const { data } = site!;
 const speakers = (await getCollection('speakers')).sort((a, b) => a.data.order - b.data.order);
-const cfsConfig = data.callForSpeakers;
-const cfs = cfsConfig && cfsConfig.open && cfsConfig.deadline >= new Date() ? cfsConfig : undefined;
+const cfs = openCallForSpeakers(data.callForSpeakers);
 ---
 
 <Layout title="Speakers">

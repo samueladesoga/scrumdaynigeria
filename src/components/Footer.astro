@@ -1,4 +1,6 @@
 ---
+import { openCallForSpeakers } from '../lib/call-for-speakers';
+
 interface Props {
   site: {
     eventName: string;
@@ -20,8 +22,7 @@ const brandName = site.eventName.replace(new RegExp(`\\s*${year}$`), '');
 const [firstLine, ...rest] = brandName.split(' ');
 const wordmark = { top: [firstLine, rest.shift()].filter(Boolean).join(' '), bottom: rest.join(' ') };
 
-const cfs = site.callForSpeakers;
-const cfsOpen = Boolean(cfs?.open && cfs.deadline.getTime() >= Date.now());
+const cfs = openCallForSpeakers(site.callForSpeakers);
 
 const socials = [
   { label: 'LinkedIn', href: site.social.linkedin },
@@ -59,7 +60,7 @@ const socials = [
       <div>
         <p class="title">Get involved</p>
         <ul>
-          {cfsOpen && <li><a href={cfs!.url} target="_blank" rel="noopener noreferrer">Speak at Scrum Day</a></li>}
+          {cfs && <li data-expires={cfs.closesAt}><a href={cfs.url} target="_blank" rel="noopener noreferrer">Speak at Scrum Day</a></li>}
           <li><a href={`mailto:${site.contactEmail}?subject=Partnership`}>Partner with us</a></li>
           <li><a href="/blog">Blog</a></li>
         </ul>

@@ -69,5 +69,12 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaMeasurementId);
   <body>
     <slot />
     <Footer site={site.data} />
+    <script is:inline>
+      // Hide time-limited elements (e.g. the call for speakers) once their moment has passed,
+      // even if the prerendered site hasn't been rebuilt since. See src/lib/call-for-speakers.ts.
+      document.querySelectorAll('[data-expires]').forEach(function (el) {
+        if (Date.now() >= Number(el.getAttribute('data-expires'))) el.hidden = true;
+      });
+    </script>
   </body>
 </html>

@@ -1,16 +1,16 @@
 ---
 // The call for speakers, lit like a stage. Shown while `callForSpeakers.open` is true and the
-// deadline hasn't passed (checked at build time). Content: `callForSpeakers` in site.yaml.
+// deadline day hasn't ended (see src/lib/call-for-speakers.ts). Content: `callForSpeakers` in site.yaml.
 import { getEntry } from 'astro:content';
+import { openCallForSpeakers } from '../lib/call-for-speakers';
 
 const site = await getEntry('site', 'config');
-const c = site?.data.callForSpeakers;
-const cfs = c && c.open && c.deadline >= new Date() ? c : undefined;
+const cfs = openCallForSpeakers(site?.data.callForSpeakers);
 ---
 
 {
   cfs && (
-    <section class="cfs" id="call-for-speakers" aria-labelledby="cfs-title">
+    <section class="cfs" id="call-for-speakers" aria-labelledby="cfs-title" data-expires={cfs.closesAt}>
       <div class="container grid">
         <div class="copy">
           <p class="deadline">

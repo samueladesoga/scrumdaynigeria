@@ -1,6 +1,7 @@
 ---
-// Homepage speakers: featured speakers first (up to 7), padded with "To be announced" slots and a
-// call-for-speakers card while the line-up is still being confirmed.
+// Homepage speakers: featured speakers first (up to 8). Hidden entirely until the first speaker is
+// added (an empty grid near the top of the page reads as "nothing confirmed yet"); until then the
+// call-for-speakers section does this job.
 import { getCollection, getEntry } from 'astro:content';
 import SpeakerGrid from './SpeakerGrid.astro';
 
@@ -8,12 +9,11 @@ const all = (await getCollection('speakers')).sort(
   (a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order
 );
 const site = await getEntry('site', 'config');
-const cfsConfig = site?.data.callForSpeakers;
-const cfs = cfsConfig && cfsConfig.open && cfsConfig.deadline >= new Date() ? cfsConfig : undefined;
 const year = site!.data.eventDate.getUTCFullYear();
-
-const shown = all.slice(0, cfs ? 7 : 8);
+const shown = all.slice(0, 8);
 ---
+
+{all.length > 0 && (
 
 <section class="speakers" id="speakers" aria-labelledby="speakers-title">
   <div class="container">
@@ -22,24 +22,19 @@ const shown = all.slice(0, cfs ? 7 : 8);
         <span class="section-label">Speakers</span>
         <h2 id="speakers-title" class="display">On stage in {year}</h2>
       </div>
-      {
-        all.length > 0 && (
-          <a class="btn btn-ghost" href="/speakers">
-            All speakers <span class="arrow" aria-hidden="true">→</span>
-          </a>
-        )
-      }
+      <a class="btn btn-ghost" href="/speakers">
+        All speakers <span class="arrow" aria-hidden="true">→</span>
+      </a>
     </div>
 
-    <SpeakerGrid speakers={shown} cfs={cfs} minSlots={4} />
+    <SpeakerGrid speakers={shown} minSlots={0} />
   </div>
 </section>
+)}
 
 <style>
   .speakers {
-    padding: clamp(96px, 11vw, 140px) 0;
-    background: var(--surface-1);
-    border-block: 1px solid var(--line);
+    padding: clamp(48px, 6vw, 80px) 0 clamp(96px, 11vw, 140px);
   }
 
   .head {

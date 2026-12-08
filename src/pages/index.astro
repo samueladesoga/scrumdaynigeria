@@ -69,14 +69,17 @@ const heroFacts = [
       facts={heroFacts}
       heroPartners={heroPartners}
     />
+    <!-- Order follows the visitor's questions: credible? why? (who?) what will I learn? can I speak?
+         was it good? how does the day work? where? how do I buy? Speakers render only once
+         announced; the call for speakers only while open. -->
+    <PartnersShowcase />
     <StageIntro />
     <SpeakersShowcase />
     <FocusAreasSection />
-    <ProgramSection />
     <CallForSpeakers />
     <Testimonials />
     <PressSection />
-    <PartnersShowcase />
+    <ProgramSection />
     <VenueCarousel />
     <TicketsSection
       client:load
