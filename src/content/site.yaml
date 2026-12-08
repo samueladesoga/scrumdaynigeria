@@ -57,7 +57,7 @@ config:
     url: "https://docs.google.com/forms/d/e/1FAIpQLScb5TnoAwGqHqHyFeAdiB5mFF6lHa4hYys9BHZeoUwDRRUAtQ/viewform"
     deadline: 2026-12-11
     displayDeadline: "11th December, 2026"
-    heading: "Your Story Belongs On This Stage"
+    heading: "Your story belongs on this stage."
     body: "We're looking for practitioners from across the agentic enterprise — individuals, teams and organisations weaving AI into how work gets done. Bring real implementations, not slideware."
     lookingFor:
       - "Real implementations — the wins and the failures"

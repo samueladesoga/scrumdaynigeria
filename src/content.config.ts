@@ -45,6 +45,10 @@ const testimonials = defineCollection({
       role: z.string(),
       company: z.string().optional(),
       image: image().optional(),
+      // Homepage shows only testimonials with a pullQuote: a short excerpt, quoted word for word
+      // from the body. `featured` makes one of them the large headline quote.
+      pullQuote: z.string().optional(),
+      featured: z.boolean().default(false),
       order: z.number().default(99),
     }),
 });

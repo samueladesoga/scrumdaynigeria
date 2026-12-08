@@ -1,99 +1,101 @@
 ---
+// Partner logos as a single monochrome strip: vector logos are knocked out to white, raster logos
+// (which carry their own background) are shown in greyscale. Full strength on hover.
+// Content: src/content/partners/.
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 
 const partners = (await getCollection('partners')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-{partners.length > 0 && (
-  <section class="partners-showcase" id="partners" aria-labelledby="partners-showcase-title">
-    <div class="container">
-      <p id="partners-showcase-title" class="partners-kicker">Strategic &amp; Media Partners</p>
-
-      <div class="partners-row">
-        {partners.map((partner) => (
-          <a
-            class="partner-tile"
-            href={partner.data.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={partner.data.name}
-            title={partner.data.name}
-            style={partner.data.background ? `background:${partner.data.background}` : undefined}
-          >
-            <Image class="partner-logo" src={partner.data.logo} alt={partner.data.name} width={320} />
-          </a>
-        ))}
+{
+  partners.length > 0 && (
+    <section class="partners" id="partners" aria-labelledby="partners-title">
+      <div class="container row">
+        <span id="partners-title" class="section-label">Partners</span>
+        <ul role="list">
+          {partners.map((partner) => (
+            <li>
+              <a href={partner.data.url} target="_blank" rel="noopener noreferrer" title={partner.data.name}>
+                <Image
+                  class:list={['logo', { raster: partner.data.logo.format !== 'svg' }]}
+                  src={partner.data.logo}
+                  alt={partner.data.name}
+                  height={88}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
-  </section>
-)}
+    </section>
+  )
+}
 
 <style>
-.partners-showcase {
-  position: relative;
-  overflow: hidden;
-  background-color: #082f33;
-  background-image: linear-gradient(180deg, #0a3438 0%, #0e494f 50%, #082f33 100%);
-  padding: 4.5rem 0;
-}
-
-.partners-kicker {
-  margin: 0 0 2.2rem;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #cfd9db;
-}
-
-.partners-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 1.5rem;
-  position: relative;
-  z-index: 1;
-}
-
-.partner-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 96px;
-  width: 200px;
-  padding: 1rem 1.5rem;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.partner-tile:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
-}
-
-.partner-logo {
-  max-width: 100%;
-  max-height: 56px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-
-@media (max-width: 680px) {
-  .partner-tile {
-    width: 150px;
-    height: 80px;
-    padding: 0.75rem 1rem;
+  .partners {
+    padding: 64px 0;
+    border-block: 1px solid var(--line);
   }
 
-  .partner-logo {
-    max-height: 42px;
+  .row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+    align-items: center;
   }
-}
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px 48px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    display: block;
+  }
+
+  .partners :global(.logo) {
+    display: block;
+    height: 44px;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    opacity: 0.55;
+    transition: opacity 0.2s, filter 0.2s;
+  }
+
+  .partners :global(.logo.raster) {
+    filter: grayscale(1) contrast(1.1);
+    border-radius: 4px;
+  }
+
+  a:hover :global(.logo),
+  a:focus-visible :global(.logo) {
+    opacity: 1;
+  }
+
+  a:hover :global(.logo.raster) {
+    filter: none;
+  }
+
+  @media (max-width: 900px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    ul {
+      justify-content: flex-start;
+    }
+
+    .partners :global(.logo) {
+      height: 36px;
+    }
+  }
 </style>

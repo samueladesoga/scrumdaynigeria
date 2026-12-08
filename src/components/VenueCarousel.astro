@@ -1,263 +1,110 @@
 ---
+// Full-bleed venue photo with the venue details set into a dark fade. With more than one photo
+// in src/content/venue-photos.yaml they slowly cross-fade.
 import { getCollection, getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 
 const slides = (await getCollection('venuePhotos')).sort((a, b) => a.data.order - b.data.order);
 const site = await getEntry('site', 'config');
 const data = site!.data;
-const mapsQuery = encodeURIComponent(`${data.venueName}, ${data.venueAddress}`);
-const mapsUrl = `https://maps.google.com/?q=${mapsQuery}`;
+const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${data.venueName}, ${data.venueAddress}`)}`;
 ---
 
-<section class="venue-section" aria-labelledby="venue-title">
-  <div class="venue-fullbleed" data-venue-carousel>
-    <div class="venue-slides" aria-live="polite">
-      {slides.map((slide, index) => (
-        <figure class:list={["venue-slide", index === 0 && "is-active"]} aria-hidden={index === 0 ? 'false' : 'true'}>
-          <Image
-            src={slide.data.image}
-            alt={slide.data.alt}
-            width={2400}
-            height={1600}
-            widths={[640, 960, 1280, 1600, 1920, 2400]}
-            sizes="100vw"
-            quality={85}
-            loading="lazy"
-            decoding="async"
-            class="slide-img"
-            style={`object-position: ${slide.data.focus};`}
-          />
-        </figure>
-      ))}
-    </div>
+<section class="venue" id="venue" aria-labelledby="venue-title" data-venue>
+  <div class="slides">
+    {
+      slides.map((slide, index) => (
+        <Image
+          src={slide.data.image}
+          alt={index === 0 ? slide.data.alt : ''}
+          widths={[640, 960, 1280, 1920, 2400]}
+          sizes="100vw"
+          quality={80}
+          loading="lazy"
+          class:list={['slide', { 'is-active': index === 0 }]}
+          style={`object-position: ${slide.data.focus};`}
+        />
+      ))
+    }
+  </div>
 
-    <aside class="venue-card" aria-labelledby="venue-title">
-      <p class="kicker">The Venue</p>
-      <h2 id="venue-title">{data.venueName}</h2>
-      <p class="copy">
-        Join us for a full day of talks, panels, and hands-on sessions on flow and value in the agentic enterprise.
-      </p>
-      <p class="address-title">{data.venueAddress}</p>
-      <p class="address-sub">{data.displayDate} &middot; {data.displayTime}</p>
-      <a class="maps-link" href={mapsUrl} target="_blank" rel="noopener noreferrer">Google Maps -&gt;</a>
-    </aside>
-
-    {slides.length > 1 && (
-      <div class="venue-dots" role="tablist" aria-label="Venue slides">
-        {slides.map((_, index) => (
-          <button class:list={["dot", index === 0 && "is-active"]} type="button" aria-label={`Go to slide ${index + 1}`}></button>
-        ))}
-      </div>
-    )}
+  <div class="container content">
+    <span class="section-label">The venue</span>
+    <h2 id="venue-title" class="display">{data.venueName}</h2>
+    <p class="where">{data.venueAddress} · {data.displayDate} · {data.displayTime}</p>
+    <a class="btn btn-ghost" href={mapsUrl} target="_blank" rel="noopener noreferrer">
+      Open in Google Maps <span aria-hidden="true">↗</span>
+    </a>
   </div>
 </section>
 
-<script is:inline>
-  (() => {
-    const root = document.querySelector('[data-venue-carousel]');
-    if (!root) return;
-
-    const slides = Array.from(root.querySelectorAll('.venue-slide'));
-    const dots = Array.from(root.querySelectorAll('.dot'));
-    if (slides.length <= 1) return;
-
+<script>
+  const root = document.querySelector('[data-venue]');
+  const slides = Array.from(root?.querySelectorAll('.slide') ?? []);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (slides.length > 1 && !reduce) {
     let current = 0;
-    let timer;
-
-    const apply = (idx) => {
-      slides.forEach((slide, i) => {
-        const active = i === idx;
-        slide.classList.toggle('is-active', active);
-        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
-      });
-      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === idx));
-      current = idx;
-    };
-
-    const next = () => apply((current + 1) % slides.length);
-    const start = () => { stop(); timer = setInterval(next, 4200); };
-    const stop = () => { if (timer) clearInterval(timer); };
-
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => { apply(i); start(); });
-    });
-
-    root.addEventListener('mouseenter', stop);
-    root.addEventListener('mouseleave', start);
-
-    start();
-  })();
+    setInterval(() => {
+      slides[current].classList.remove('is-active');
+      current = (current + 1) % slides.length;
+      slides[current].classList.add('is-active');
+    }, 6000);
+  }
 </script>
 
 <style>
-.venue-section {
-  background: #ffffff;
-  padding: 0;
-}
-
-.venue-fullbleed {
-  position: relative;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  /* Never taller than the photos' own 3:2 ratio, so the sides are never cropped;
-     on wider screens only top/bottom trim, steered by each slide's `focus`. */
-  height: min(100vh, 66.667vw);
-  min-height: 560px;
-  overflow: hidden;
-}
-
-.venue-slides {
-  position: absolute;
-  inset: 0;
-}
-
-.venue-slide {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 900ms ease, transform 5200ms ease;
-}
-
-.venue-slide.is-active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.venue-slide :global(.slide-img) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(0.85);
-}
-
-.venue-card {
-  position: absolute;
-  z-index: 3;
-  right: clamp(1rem, 4vw, 4rem);
-  top: 52%;
-  transform: translateY(-50%);
-  width: min(410px, calc(100% - 2rem));
-  border-radius: 24px;
-  padding: 1.25rem 1.25rem 1rem;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 16px 48px rgba(6, 9, 12, 0.18);
-}
-
-.kicker {
-  margin: 0;
-  color: #777f87;
-  font-size: 2rem;
-  line-height: 1;
-}
-
-.venue-card h2 {
-  margin: 0.2rem 0 0;
-  color: #1e252b;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
-  font-size: clamp(2rem, 2.4vw, 2.65rem);
-  line-height: 0.95;
-}
-
-.copy {
-  margin: 0.8rem 0 0;
-  color: #2c343a;
-  font-size: 1rem;
-  line-height: 1.45;
-}
-
-.address-title {
-  margin: 0.9rem 0 0;
-  padding-top: 0.8rem;
-  border-top: 1px dashed #c8cbcf;
-  color: #232b31;
-  font-weight: 700;
-}
-
-.address-sub {
-  margin: 0.15rem 0 0;
-  color: #5d6871;
-}
-
-.maps-link {
-  margin-top: 0.95rem;
-  width: 100%;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 999px;
-  min-height: 46px;
-  background: var(--brand-primary, #f15b30);
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.venue-dots {
-  position: absolute;
-  left: 50%;
-  bottom: 0.95rem;
-  transform: translateX(-50%);
-  z-index: 3;
-  display: flex;
-  gap: 0.42rem;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.65);
-  cursor: pointer;
-}
-
-.dot.is-active {
-  background: #fff;
-  transform: scale(1.2);
-}
-
-@media (max-width: 900px) {
-  /* Stack: the full, uncropped photo first, then the venue card beneath it. */
-  .venue-fullbleed {
-    height: auto;
-    min-height: 0;
-    padding-bottom: 2.5rem;
-  }
-
-  .venue-slides {
+  .venue {
     position: relative;
-    inset: auto;
-    aspect-ratio: 3 / 2;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: max(560px, min(780px, 82vw));
     overflow: hidden;
   }
 
-  .venue-card {
-    position: relative;
-    right: auto;
-    top: auto;
-    transform: none;
-    margin: -2rem auto 0;
+  .slides {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
   }
 
-  .venue-dots {
-    top: calc(66.667vw - 3.5rem);
-    bottom: auto;
-  }
-}
-
-@media (max-width: 680px) {
-  .venue-card {
-    width: calc(100% - 1.1rem);
-  }
-
-  .venue-card h2 {
-    font-size: 1.85rem;
+  .slides :global(.slide) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.6s ease;
   }
 
-  .copy {
-    font-size: 0.95rem;
+  .slides :global(.slide.is-active) {
+    opacity: 1;
   }
-}
+
+  .slides::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(5 9 9 / 92%) 0%, rgb(5 9 9 / 25%) 65%),
+      linear-gradient(0deg, var(--bg), transparent 30%),
+      linear-gradient(180deg, var(--bg), transparent 18%);
+  }
+
+  .content {
+    padding-block: 160px 96px;
+  }
+
+  h2 {
+    max-width: 10ch;
+    margin-top: 14px;
+    font-size: clamp(44px, 6vw, 92px);
+  }
+
+  .where {
+    max-width: 44ch;
+    margin: 20px 0 28px;
+    color: #c9d0cd;
+  }
 </style>

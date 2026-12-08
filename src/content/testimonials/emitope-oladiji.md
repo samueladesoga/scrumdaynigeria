@@ -2,6 +2,7 @@
 name: "Temitope Oladiji"
 role: "Business Analyst"
 company: "CSSS"
+pullQuote: "Being a Scrum Master is not just a title; it's a responsibility."
 order: 1
 ---
 

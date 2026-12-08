@@ -7,7 +7,8 @@ import FocusAreasSection from '../components/FocusAreasSection.astro';
 import ProgramSection from '../components/ProgramSection.astro';
 import SpeakersShowcase from '../components/SpeakersShowcase.astro';
 import PartnersShowcase from '../components/PartnersShowcase.astro';
-import TestimonialsMarquee from '../components/TestimonialsMarquee.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CallForSpeakers from '../components/CallForSpeakers.astro';
 import PressSection from '../components/PressSection.astro';
 import VenueCarousel from '../components/VenueCarousel.astro';
 import TicketsSection from '../components/TicketsSection.vue';
@@ -69,12 +70,13 @@ const heroFacts = [
       heroPartners={heroPartners}
     />
     <StageIntro />
+    <SpeakersShowcase />
     <FocusAreasSection />
     <ProgramSection />
-    <SpeakersShowcase />
-    <PartnersShowcase />
-    <TestimonialsMarquee />
+    <CallForSpeakers />
+    <Testimonials />
     <PressSection />
+    <PartnersShowcase />
     <VenueCarousel />
     <TicketsSection
       client:load

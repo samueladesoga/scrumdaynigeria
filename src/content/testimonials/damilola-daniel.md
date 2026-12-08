@@ -1,6 +1,7 @@
 ---
 name: "Damilola Daniel"
 role: "Project/Product Manager"
+pullQuote: "AI is going to be a major enabler. You either get in the game or risk being left behind."
 order: 7
 ---
 
