@@ -24,23 +24,17 @@ for (const item of items) {
 }
 ---
 
-<section id="schedule" class="agenda-section container">
-  <div class="agenda-head">
-    <div>
-      <p class="eyebrow">Schedule</p>
-      <h2>Event Agenda</h2>
-    </div>
-    {showViewAll && <a href="/schedule" class="view-all">Full schedule &rarr;</a>}
-  </div>
+<section id="schedule" class="agenda container">
+  {showViewAll && <a href="/schedule" class="view-all">Full schedule <span aria-hidden="true">→</span></a>}
 
   {days.map((day) => {
     const dayItems = items.filter((item) => item.data.day === day);
     return (
       <div class="day-block">
-        <h3>{dayItems[0].data.dayLabel}</h3>
+        <h2 class="day-title">{dayItems[0].data.dayLabel}</h2>
         <ol class="agenda-list">
           {dayItems.map((item) => (
-            <li>
+            <li class={`type-${item.data.type}`}>
               <span class="time">
                 {item.data.startTime}{item.data.endTime ? `–${item.data.endTime}` : ''}
               </span>
@@ -48,11 +42,12 @@ for (const item of items) {
                 <p class="title">{item.data.title}</p>
                 {item.data.description && <p class="desc">{item.data.description}</p>}
                 {item.data.speakerIds.length > 0 && (
-                  <p class="desc">
+                  <p class="speakers">
                     {item.data.speakerIds.map((id) => speakerNames.get(id)).filter(Boolean).join(', ')}
                   </p>
                 )}
               </div>
+              <span class="type">{item.data.type}</span>
             </li>
           ))}
         </ol>
@@ -62,97 +57,95 @@ for (const item of items) {
 </section>
 
 <style>
-.agenda-section {
-  padding: 4rem 0;
-}
-
-.agenda-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.eyebrow {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--brand-primary, #f15b30);
-}
-
-.agenda-head h2 {
-  margin: 0.4rem 0 0;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
-  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-  color: #1f2429;
-}
-
-.view-all {
-  font-weight: 700;
-  color: var(--brand-primary, #f15b30);
-  text-decoration: none;
-}
-
-.day-block {
-  margin-top: 2.4rem;
-}
-
-.day-block h3 {
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
-  font-size: 1.2rem;
-  color: #1f2429;
-  margin: 0 0 0.8rem;
-}
-
-.agenda-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid #e6e6e6;
-  border-radius: 16px;
-  background: #ffffff;
-  overflow: hidden;
-}
-
-.agenda-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem 1.4rem;
-  border-bottom: 1px solid #e6e6e6;
-}
-
-.agenda-list li:last-child {
-  border-bottom: none;
-}
-
-@media (min-width: 640px) {
-  .agenda-list li {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 1.4rem;
+  .view-all {
+    display: inline-flex;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--brand-primary);
+    text-decoration: none;
   }
-}
 
-.time {
-  flex: 0 0 8rem;
-  font-weight: 700;
-  color: var(--brand-primary, #f15b30);
-  font-size: 0.92rem;
-}
+  .day-block + .day-block {
+    margin-top: 72px;
+  }
 
-.title {
-  margin: 0;
-  font-weight: 700;
-  color: #1f2429;
-}
+  .day-title {
+    margin: 0 0 20px;
+    font-size: clamp(26px, 2.6vw, 36px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'wdth' 88;
+  }
 
-.desc {
-  margin: 0.25rem 0 0;
-  color: #6a5f57;
-  font-size: 0.92rem;
-}
+  .agenda-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .agenda-list li {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: 24px;
+    align-items: baseline;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .time {
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--brand-primary);
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(20px, 1.8vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  .desc {
+    margin: 8px 0 0;
+    max-width: 62ch;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  .speakers {
+    margin: 10px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .type {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 3px 8px;
+  }
+
+  .type-keynote .type,
+  .type-panel .type {
+    color: var(--text);
+    border-color: rgb(241 91 48 / 50%);
+  }
+
+  @media (max-width: 640px) {
+    .agenda-list li {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .type {
+      justify-self: start;
+    }
+  }
 </style>

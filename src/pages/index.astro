@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import SectionScrollNav from '../components/SectionScrollNav.vue';
-import Hero from '../components/Hero.vue';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
 import StageIntro from '../components/StageIntro.astro';
 import FocusAreasSection from '../components/FocusAreasSection.astro';
 import ProgramSection from '../components/ProgramSection.astro';
@@ -26,7 +26,7 @@ const heroPartners = await Promise.all(
     .sort((a, b) => a.data.order - b.data.order)
     .map(async (p) => {
       const logo = await getImage({ src: p.data.logo, height: 80 });
-      return { name: p.data.name, url: p.data.url, logo: logo.src, background: p.data.background };
+      return { name: p.data.name, url: p.data.url, logo: logo.src };
     })
 );
 
@@ -40,58 +40,33 @@ const tierProps = ticketTiers.map((t) => ({
   })),
 }));
 
-// Drop event photos into src/assets/hero-marquee/ to have them picked up here automatically.
-// Files are shown in filename order (prefix with 01-, 02-, … to control it) and alternate between
-// a wide 5:4 tile and a narrow 4:5 tile, so put wide group shots on odd numbers and close-up
-// moments on even numbers. Each photo is cropped here to its tile's exact shape at up to 2x the
-// display size, so the browser never has to upscale it (that upscaling is what made them soft).
-const marqueeModules = import.meta.glob('../assets/hero-marquee/*.{jpg,jpeg,png,webp}', {
-  eager: true,
-  import: 'default',
-});
-const MARQUEE_TILE_HEIGHT = 520; // desktop display height in CSS px; see .marquee-tile in Hero.vue
-const marqueeImages = await Promise.all(
-  Object.keys(marqueeModules)
-    .sort()
-    .map(async (path, index) => {
-      const shape = index % 2 === 0 ? 'wide' : 'narrow';
-      const aspect = shape === 'wide' ? 5 / 4 : 4 / 5;
-      const width = Math.round(MARQUEE_TILE_HEIGHT * aspect * 2);
-      const optimized = await getImage({
-        src: marqueeModules[path],
-        width,
-        height: Math.round(width / aspect),
-        widths: [0.4, 0.65, 1].map((f) => Math.round(width * f)),
-        fit: 'cover',
-        position: 'center',
-        format: 'webp',
-        quality: 80,
-      });
-      const name = path.split('/').pop()!.replace(/\.\w+$/, '').replace(/^\d+-/, '').replace(/-/g, ' ');
-      return {
-        src: optimized.src,
-        srcset: optimized.srcSet.attribute,
-        shape,
-        alt: `Scrum Day Nigeria: ${name}`,
-      };
-    })
-);
+// The hero's row of key numbers. Counts follow the content collections, so adding a focus area
+// or a programme day updates them automatically.
+const focusAreaCount = (await getCollection('learningTracks')).length;
+const formatCount = (await getCollection('programDays')).length;
+const heroFacts = [
+  { value: data.metrics.expectedParticipants, label: 'practitioners expected' },
+  { value: data.metrics.speakers, label: 'speakers & panellists' },
+  { value: String(focusAreaCount), label: 'focus areas' },
+  { value: String(formatCount), label: 'ways to take part' },
+];
 ---
 
 <Layout title="Home">
-  <SectionScrollNav client:load nav={data.nav} ticketUrl={data.ticketUrl} />
+  <Header nav={data.nav} ticketUrl={data.ticketUrl} />
   <main>
     <Hero
-      client:load
       displayDate={data.displayDate}
       venueName={data.venueName}
       venueAddress={data.venueAddress}
       theme={data.theme}
+      themeEmphasis={data.themeEmphasis}
+      intro={data.heroIntro}
       ticketUrl={data.ticketUrl}
+      image={data.heroImage}
+      imageAlt={data.heroImageAlt}
+      facts={heroFacts}
       heroPartners={heroPartners}
-      partnersNote={data.heroPartnersNote}
-      expectedParticipants={data.metrics.expectedParticipants}
-      marqueeImages={marqueeImages}
     />
     <StageIntro />
     <FocusAreasSection />

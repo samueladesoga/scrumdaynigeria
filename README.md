@@ -77,8 +77,8 @@ extra config needed.
   delete.
 - `src/content/program-days.yaml`, `ticket-tiers.yaml` (pricing is `TBD`), `venue-photos.yaml`:
   seeded with placeholder copy/images — fill in with real 2026 details.
-- `src/components/Hero.vue`: the photo marquee (`marqueeImages`) hotlinks generic Pexels stock
-  photos — swap for real Scrum Day Nigeria event photography.
+- `src/content/site.yaml` → `heroImage`: the full-bleed homepage hero photo, picked from
+  `src/assets/event-photos/`. Swap it for a newer wide shot of a full room when one is available.
 - `src/assets/placeholders/*`: generic teal/lime placeholder stand-ins for speaker headshots,
   partner logos, and cover images — replace with real photography/logos as they come in. The
   real logo is already wired up (`public/brand-icon.png`, `public/brand-lockup.png`, favicon).
