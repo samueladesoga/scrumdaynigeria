@@ -13,10 +13,6 @@ interface HeroPartner {
   logo: string;
 }
 
-interface HeadlinePartner extends HeroPartner {
-  background?: string;
-}
-
 interface Props {
   displayDate: string;
   venueName: string;
@@ -29,7 +25,6 @@ interface Props {
   imageAlt?: string;
   facts: Fact[];
   heroPartners?: HeroPartner[];
-  headlinePartner?: HeadlinePartner;
 }
 
 const {
@@ -44,7 +39,6 @@ const {
   imageAlt = '',
   facts,
   heroPartners = [],
-  headlinePartner,
 } = Astro.props;
 
 const ticketIsExternal = ticketUrl.startsWith('http');
@@ -95,22 +89,6 @@ const splitPlus = (value: string) => {
           <img src="/valuehut-logo-light.svg" alt="ValueHut Consulting" height="18" />
         </a>
       </span>
-      {
-        headlinePartner && (
-          <span>
-            Headline partner
-            <a
-              href={headlinePartner.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="headline-partner"
-              style={headlinePartner.background ? `background:${headlinePartner.background}` : undefined}
-            >
-              <img src={headlinePartner.logo} alt={headlinePartner.name} height="18" />
-            </a>
-          </span>
-        )
-      }
     </p>
 
     <h1 id="hero-title" class="display title">
@@ -282,25 +260,6 @@ const splitPlus = (value: string) => {
     width: auto;
   }
 
-  /* Headline partner logo on its own brand-colour chip (falls back to warm white). */
-  .headline-partner {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 10px;
-    border-radius: var(--radius);
-    background: var(--text);
-    transition: transform 0.2s;
-  }
-
-  .headline-partner:hover {
-    transform: translateY(-1px);
-  }
-
-  .headline-partner img {
-    display: block;
-    height: 18px;
-    width: auto;
-  }
 
   .title {
     font-size: clamp(56px, 10vw, 160px);

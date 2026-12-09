@@ -32,7 +32,8 @@ const partners = defineCollection({
       logo: image(),
       url: z.string().url(),
       background: z.string().optional(), // brand colour behind the logo where it's featured (headline partner)
-      // The one headline partner: named in the hero and given its own brand-colour panel above the grid.
+      // The one headline partner: paired with the event logo in the menu bar and given its own
+      // brand-colour panel above the partner grid.
       headline: z.boolean().default(false),
       // Logo artwork made for dark backgrounds (e.g. white lettering): flipped to dark on light bands.
       logoForDark: z.boolean().default(false),
@@ -242,6 +243,14 @@ const site = defineCollection({
     venueAddress: z.string(),
     ticketUrl: z.string(), // where every "Get Tickets" button points — an on-page anchor or an external URL
     contactEmail: z.string().email(),
+    // The organising company, credited in the strip above the menu on every page.
+    organiser: z
+      .object({
+        name: z.string(),
+        url: z.string().url(),
+        logo: z.string(), // path under public/, light version for the dark strip
+      })
+      .optional(),
     metrics: z.object({
       days: z.string(),
       expectedParticipants: z.string(),

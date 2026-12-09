@@ -6,7 +6,13 @@
         <p class="subtitle">{{ subtitle }}</p>
       </div>
 
-      <div class="tiers" :style="{ '--static-count': staticCount }" aria-live="polite">
+      <div class="ticket-layout" :class="{ 'is-single': staticCount === 0 }">
+      <div
+        class="tiers"
+        :class="{ 'tiers--single': staticCount === 0 }"
+        :style="{ '--static-count': staticCount }"
+        aria-live="polite"
+      >
         <article
           v-for="card in tiers"
           :key="card.id"
@@ -167,11 +173,22 @@
         </article>
       </div>
 
+      <aside class="ticket-aside">
+      <p v-if="hackathon" class="hackathon-line">
+        <span>{{ hackathon.note ? `Joining the hackathon? ${hackathon.note}.` : 'Joining the hackathon?' }}</span>
+        <a :href="hackathon.href">What to expect <span class="arrow" aria-hidden="true">→</span></a>
+        <a v-if="hackathon.registerUrl" :href="hackathon.registerUrl" target="_blank" rel="noopener noreferrer">
+          {{ hackathon.registerLabel }} <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </p>
+
       <div v-if="included.length" class="included">
         <p class="included-title">Every conference ticket includes</p>
         <ul>
           <li v-for="item in included" :key="item">{{ item }}</li>
         </ul>
+      </div>
+      </aside>
       </div>
     </div>
   </section>
@@ -183,6 +200,8 @@ import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 const props = defineProps({
   tiers: { type: Array, required: true },
   included: { type: Array, default: () => [] },
+  // Slim "Joining the hackathon?" line under the tickets: { note, href, registerUrl, registerLabel }.
+  hackathon: { type: Object, default: null },
   contactEmail: { type: String, required: true },
   eventName: { type: String, default: 'Scrum Day Nigeria' },
   // Build time, so the server render and hydration agree; swapped for the visitor's clock on
@@ -333,6 +352,48 @@ const quoteMailto = (card) => {
   grid-template-columns: 1.3fr repeat(var(--static-count), 1fr);
   gap: 20px;
   align-items: start;
+}
+
+/* Only the attendee ticket: the card takes the left, and what's included plus the hackathon line
+   sit beside it as a short column instead of trailing underneath. */
+.tiers--single {
+  grid-template-columns: 1fr;
+}
+
+.ticket-layout.is-single {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.is-single .ticket-aside {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 40px;
+  padding-top: 40px;
+}
+
+.is-single .included {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.is-single .included ul {
+  flex-direction: column;
+  gap: 14px;
+}
+
+.is-single .hackathon-line {
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
 }
 
 .tier {
@@ -606,6 +667,36 @@ const quoteMailto = (card) => {
 }
 
 /* ---- included ---- */
+.hackathon-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin: 28px 0 0;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.hackathon-line a {
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.hackathon-line a:hover {
+  color: var(--brand-primary-hi);
+}
+
+.hackathon-line .arrow {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.hackathon-line a:hover .arrow {
+  transform: translateX(3px);
+}
+
 .included {
   display: flex;
   flex-wrap: wrap;
@@ -653,8 +744,13 @@ const quoteMailto = (card) => {
     grid-column: 1 / -1;
   }
 
-  .tiers {
+  .tiers,
+  .ticket-layout.is-single {
     grid-template-columns: 1fr;
+  }
+
+  .ticket-layout.is-single {
+    gap: 0;
   }
 
   .tier {

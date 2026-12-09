@@ -1,5 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
 
 interface NavItem {
   label: string;
@@ -24,6 +25,18 @@ const fromPrice =
     ? new Intl.NumberFormat('en-NG', { style: 'currency', currency, maximumFractionDigits: 0 }).format(lowest)
     : null;
 
+// "Brought to you by" strip credits the organiser (site config); it sits at the top of the sticky
+// header, so it stays in view with the menu. The headline partner (partner with `headline: true`) is paired
+// with the Scrum Day Nigeria logo in the menu bar itself.
+const organiser = (await getEntry('site', 'config'))?.data.organiser;
+const headlineEntry = (await getCollection('partners')).find((p) => p.data.headline);
+const headline = headlineEntry && {
+  name: headlineEntry.data.name,
+  url: headlineEntry.data.url,
+  background: headlineEntry.data.background,
+  logo: (await getImage({ src: headlineEntry.data.logo, height: 40 })).src,
+};
+
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => {
   if (href.includes('#')) return false;
@@ -33,10 +46,39 @@ const isActive = (href: string) => {
 ---
 
 <header class="site-header" id="top">
+  {
+    organiser && (
+      <div class="credit-strip">
+        <div class="container credit-wrap">
+          <span class="credit">
+            Brought to you by
+            <a href={organiser.url} target="_blank" rel="noopener noreferrer" class="credit-org">
+              <img src={organiser.logo} alt={organiser.name} height="16" />
+            </a>
+          </span>
+        </div>
+      </div>
+    )
+  }
   <div class="container header-wrap">
-    <a href="/" class="brand" aria-label="Scrum Day Nigeria home">
-      <img src="/brand-lockup-light.svg" alt="Scrum Day Nigeria" width="120" height="42" />
-    </a>
+    <div class="brand-lockup">
+      <a href="/" class="brand" aria-label="Scrum Day Nigeria home">
+        <img src="/brand-lockup-light.svg" alt="Scrum Day Nigeria" width="120" height="42" />
+      </a>
+      {
+        headline && (
+          <a href={headline.url} target="_blank" rel="noopener noreferrer" class="sponsor">
+            <span class="sponsor-label">Headline partner</span>
+            <span
+              class="sponsor-chip"
+              style={headline.background ? `background:${headline.background}` : undefined}
+            >
+              <img src={headline.logo} alt={headline.name} height="20" />
+            </span>
+          </a>
+        )
+      }
+    </div>
 
     <nav aria-label="Main navigation" class="main-nav" id="main-nav">
       <ul class="nav-list">
@@ -83,6 +125,56 @@ const isActive = (href: string) => {
 </script>
 
 <style>
+  .credit-strip {
+    background: rgb(11 20 19 / 85%);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .credit-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 32px;
+    height: var(--strip-h);
+  }
+
+  .credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .credit a {
+    display: inline-flex;
+    align-items: center;
+    transition: opacity 0.2s;
+  }
+
+  .credit a:hover {
+    opacity: 0.8;
+  }
+
+  .credit-org img {
+    display: block;
+    height: 16px;
+    width: auto;
+  }
+
+  @media (max-width: 480px) {
+    .credit-wrap {
+      gap: 8px 16px;
+    }
+
+    .credit {
+      gap: 8px;
+      font-size: 12px;
+    }
+  }
+
   .site-header {
     position: sticky;
     top: 0;
@@ -104,6 +196,59 @@ const isActive = (href: string) => {
   .brand {
     display: block;
     flex: none;
+  }
+
+  /* Event logo | headline partner, read as one unit. */
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: none;
+  }
+
+  .sponsor {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding-left: 18px;
+    border-left: 1px solid var(--line);
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .sponsor:hover {
+    opacity: 0.85;
+  }
+
+  .sponsor-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .sponsor-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 3px;
+    background: var(--text);
+  }
+
+  .sponsor-chip img {
+    display: block;
+    height: 20px;
+    width: auto;
+  }
+
+  /* Narrower laptops: keep the sponsor logo, drop its label so the menu doesn't crowd. */
+  @media (max-width: 1100px) {
+    .sponsor-label {
+      display: none;
+    }
   }
 
   .brand img {
@@ -175,6 +320,14 @@ const isActive = (href: string) => {
 
     .brand img {
       height: 36px;
+    }
+
+    .brand-lockup {
+      gap: 14px;
+    }
+
+    .sponsor {
+      padding-left: 14px;
     }
 
     .from {
