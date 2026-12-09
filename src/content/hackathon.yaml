@@ -1,0 +1,70 @@
+# Hackathon page (/hackathon). One entry. Source: "Scrum Day Nigeria 2027 – Hackathon Planning" doc,
+# with decisions confirmed by the organisers on 2026-12-09: teams find their own problem (no set or
+# sponsor problem statements), and the African context is a consideration across every area rather
+# than an area of its own.
+# Date, places, price and the registration link are NOT here: they come from the `hackathon` entries
+# in program-days.yaml and ticket-tiers.yaml, so they only ever need changing in one place.
+
+- id: details
+  # Colour-corrected, sharpened and upscaled from the organisers' IMG_0717.jpg (2017).
+  image: "../assets/hackathon/teams-at-work.jpg"
+  imageAlt: "Participants working on laptops around long tables during a hackathon"
+  challengeStatement: >-
+    Identify a real-world organisational challenge and build an agentic AI solution that improves the
+    flow of work, strengthens decision-making or enables better value delivery.
+
+  # "How it works" steps.
+  steps:
+    - title: "Choose a challenge area"
+      body: "Pick one of the challenge areas below."
+    - title: "Find a real problem"
+      body: "There are no set problem statements. Your team identifies a specific, real-world problem to solve within the area you chose."
+    - title: "Build an agentic AI solution"
+      body: "Build a working prototype that improves the flow of work, strengthens decision-making or enables better value delivery."
+    - title: "Judged on one framework"
+      body: "All teams compete against a common judging framework, whichever area they chose."
+
+  challengeAreas:
+    - title: "The Autonomous Agile Team"
+      focus: "Reimagining how teams plan, collaborate and deliver work."
+      examples: ["Backlog management agents", "Dependency coordination", "Proactive blocker identification"]
+    - title: "From Bottlenecks to Flow"
+      focus: "Reducing operational inefficiencies, delays and manual hand-offs."
+      examples: ["Approval workflow agents", "Employee onboarding orchestration", "Procurement automation"]
+    - title: "The Intelligent Customer Experience"
+      focus: "Improving how organisations understand and deliver value to customers."
+      examples: ["Proactive customer issue resolution", "Intelligent customer onboarding", "Customer feedback analysis"]
+    - title: "Engineering in the Agentic Era"
+      focus: "Improving software delivery, engineering productivity and operational reliability."
+      examples: ["Incident investigation agents", "Intelligent software testing", "Release readiness assessment"]
+    - title: "The Intelligent Decision-Making Enterprise"
+      focus: "Enabling timely, informed and evidence-based decisions."
+      examples: ["Resource allocation agents", "Product prioritisation", "Business risk identification"]
+    - title: "Building Trust in an Agentic Enterprise"
+      focus: "Enabling responsible AI adoption, governance and accountability."
+      examples: ["AI compliance monitoring", "Human-in-the-loop approval systems", "Automated decision auditing"]
+
+  examplesNote: "These examples are illustrative and are not intended to restrict what you can build."
+
+  # Applies to every challenge area (decided 2026-12-09).
+  africanContext:
+    title: "Agentic Solutions for Africa"
+    body: "Whichever area you choose, consider the challenges specific to African businesses, institutions and communities."
+    examples: ["SME inventory management", "Public service accessibility", "Agricultural supply chain coordination"]
+
+  expectations:
+    - "A clearly defined real-world problem."
+    - "A working prototype that meaningfully incorporates agentic AI."
+    - "An improvement to an existing workflow or process."
+    - "Measurable or demonstrable value."
+    - "Appropriate consideration for human oversight, reliability and responsible AI adoption."
+
+  # Shown as "Details to be announced". Remove an item (or move it into the content above) once it's decided.
+  toBeAnnounced:
+    - "Team size"
+    - "Who can take part"
+    - "What to bring"
+    - "Timings on the day"
+    - "Judging criteria"
+    - "Prizes"
+    - "Venue"

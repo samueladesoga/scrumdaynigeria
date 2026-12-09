@@ -46,6 +46,8 @@ config:
       href: /schedule
     - label: Speakers
       href: /speakers
+    - label: Hackathon
+      href: /hackathon
     - label: Partners
       href: /#partners
     - label: Blog

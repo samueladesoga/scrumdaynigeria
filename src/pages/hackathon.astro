@@ -1,0 +1,562 @@
+---
+// The hackathon: what it is, the challenge areas, what every team must show and what's still to be
+// announced. Content: src/content/hackathon.yaml. Date, places and description come from the
+// `hackathon` entry in program-days.yaml; price and the registration link from ticket-tiers.yaml.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+
+const site = await getEntry('site', 'config');
+const { data } = site!;
+const hackathon = (await getEntry('hackathon', 'details'))?.data;
+const day = (await getEntry('programDays', 'hackathon'))?.data;
+const tier = (await getEntry('ticketTiers', 'hackathon'))?.data;
+if (!hackathon) throw new Error('Missing hackathon entry (src/content/hackathon.yaml)');
+
+const registerUrl = tier?.url ?? '';
+const registerLabel = tier?.ctaLabel ?? 'Register';
+const pendingLabel = tier?.pendingLabel ?? 'Registration opens soon';
+
+const facts = [
+  day?.date && { label: 'Date', value: day.date },
+  day?.spotsLabel && { label: 'Places', value: day.spotsLabel },
+  tier?.price && { label: 'Cost', value: tier.priceNote ?? tier.price },
+].filter((f): f is { label: string; value: string } => Boolean(f));
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Layout title="Hackathon" description={day?.description}>
+  <Header nav={data.nav} ticketUrl={data.ticketUrl} />
+
+  <main>
+    <section class="page-intro">
+      <div class="container intro-grid">
+        <div class="intro-text">
+        <span class="section-label">{data.eventName}</span>
+        <h1 class="display">Hackathon</h1>
+        {day?.description && <p class="lead">{day.description}</p>}
+
+        <div class="actions">
+          {
+            registerUrl ? (
+              <a class="btn btn-primary" href={registerUrl} target="_blank" rel="noopener noreferrer">
+                {registerLabel} <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            ) : (
+              <span class="btn is-pending" aria-disabled="true">{pendingLabel}</span>
+            )
+          }
+          <a class="btn btn-ghost" href="#challenge-areas">See the challenge areas</a>
+        </div>
+        </div>
+
+        {
+          hackathon.image && (
+            <figure class="intro-photo">
+              <Image
+                src={hackathon.image}
+                alt={hackathon.imageAlt ?? ''}
+                widths={[480, 720, 960, 1328]}
+                sizes="(max-width: 900px) 100vw, 560px"
+                loading="eager"
+              />
+            </figure>
+          )
+        }
+
+        {
+          facts.length > 0 && (
+            <dl class="facts">
+              {facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- The brief -->
+    <section class="brief theme-light" aria-labelledby="brief-title">
+      <div class="container grid">
+        <div class="side">
+          <span id="brief-title" class="section-label">The challenge</span>
+        </div>
+        <div class="main">
+        <p class="big">{hackathon.challengeStatement}</p>
+
+        <ol class="steps" role="list">
+          {
+            hackathon.steps.map((step, i) => (
+              <li>
+                <span class="n">{pad(i + 1)}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Challenge areas -->
+    <section class="areas" id="challenge-areas" aria-labelledby="areas-title">
+      <div class="container">
+        <div class="head">
+          <h2 id="areas-title" class="display">Challenge <span class="accent-serif">areas</span></h2>
+          {hackathon.examplesNote && <p>{hackathon.examplesNote}</p>}
+        </div>
+
+        <ol class="area-list" role="list">
+          {
+            hackathon.challengeAreas.map((area, i) => (
+              <li>
+                <span class="n">{pad(i + 1)}</span>
+                <h3>{area.title}</h3>
+                <div class="area-body">
+                  <p>{area.focus}</p>
+                  {area.examples.length > 0 && (
+                    <p class="examples">
+                      <span>For example:</span>{' '}
+                      {area.examples.join(' · ')}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        {
+          hackathon.africanContext && (
+            <aside class="africa" aria-labelledby="africa-title">
+              <span class="section-label">Across every area</span>
+              <div class="row">
+              <span class="n" aria-hidden="true">✦</span>
+              <h3 id="africa-title">{hackathon.africanContext.title}</h3>
+              <div class="area-body">
+                <p>{hackathon.africanContext.body}</p>
+                {hackathon.africanContext.examples.length > 0 && (
+                  <p class="examples">
+                    <span>For example:</span>{' '}
+                    {hackathon.africanContext.examples.join(' · ')}
+                  </p>
+                )}
+              </div>
+              </div>
+            </aside>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- Expectations -->
+    <section class="expect theme-light" aria-labelledby="expect-title">
+      <div class="container grid">
+        <h2 id="expect-title" class="display">
+          What every team <span class="accent-serif">should show</span>
+        </h2>
+        <ul class="expect-list" role="list">
+          {hackathon.expectations.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Still to come -->
+    <section class="tba" aria-labelledby="tba-title">
+      <div class="container">
+        {
+          hackathon.toBeAnnounced.length > 0 && (
+            <>
+              <span id="tba-title" class="section-label">Details to be announced</span>
+              <ul class="tba-list" role="list">
+                {hackathon.toBeAnnounced.map((item) => <li>{item}</li>)}
+              </ul>
+            </>
+          )
+        }
+
+        <div class="closing">
+          <p class="display">Ready to build?</p>
+          {
+            registerUrl ? (
+              <a class="btn btn-primary" href={registerUrl} target="_blank" rel="noopener noreferrer">
+                {registerLabel} <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            ) : (
+              <span class="btn is-pending" aria-disabled="true">{pendingLabel}</span>
+            )
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  /* Intro: text left, photo right; facts run full width beneath. */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    align-items: end;
+  }
+
+  .intro-text {
+    grid-column: 1 / 7;
+  }
+
+  .intro-photo {
+    grid-column: 8 / 13;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 6px;
+    outline: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+
+  .intro-photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .facts {
+    grid-column: 1 / -1;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 40px;
+  }
+
+  .is-pending {
+    border-color: var(--line);
+    color: var(--text-muted);
+    cursor: default;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin: 64px 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .facts div {
+    padding: 20px 24px 0 0;
+  }
+
+  .facts dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .facts dd {
+    margin: 6px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .brief,
+  .areas,
+  .expect {
+    padding: clamp(96px, 11vw, 160px) 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* Numbers: muted and tabular, as in the homepage focus areas. */
+  .n {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+  }
+
+  .accent-serif {
+    color: var(--brand-primary);
+  }
+
+  /* ---- The brief (light): same layout as the homepage "Why" statement ---- */
+  .side {
+    grid-column: 1 / 4;
+  }
+
+  .main {
+    grid-column: 4 / 13;
+  }
+
+  .big {
+    margin: 0;
+    font-size: clamp(30px, 3.6vw, 54px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: pretty;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 48px;
+    margin: 72px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps li {
+    padding: 24px 0 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .steps h3 {
+    margin: 10px 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .steps p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  /* ---- Challenge areas (dark): same ruled list as the homepage focus areas ---- */
+  .head {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    align-items: end;
+    margin-bottom: 72px;
+  }
+
+  .head h2 {
+    grid-column: 1 / 8;
+    font-size: clamp(44px, 6.4vw, 100px);
+  }
+
+  .head p {
+    grid-column: 9 / 13;
+    margin: 0;
+    font-size: 17px;
+    color: var(--text-muted);
+  }
+
+  .area-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .area-list li,
+  .africa .row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    gap: 24px;
+    align-items: baseline;
+    margin: 0 -16px;
+    padding: 32px 16px;
+    border-top: 1px solid var(--line);
+    border-radius: 4px;
+    transition: background 0.25s;
+  }
+
+  .area-list li:last-child,
+  .africa .row {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .area-list li:hover,
+  .africa .row:hover {
+    background: linear-gradient(90deg, rgb(241 91 48 / 8%), transparent 70%);
+  }
+
+  .area-list h3,
+  .africa h3 {
+    margin: 0;
+    font-size: clamp(24px, 2.4vw, 36px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    transition: color 0.2s;
+  }
+
+  .area-list li:hover h3,
+  .africa .row:hover h3 {
+    color: var(--brand-primary-hi);
+  }
+
+  .area-body p {
+    margin: 0;
+    max-width: 48ch;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  .area-body .examples {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--text-dim);
+  }
+
+  .examples span {
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .africa {
+    margin-top: 72px;
+  }
+
+  .africa .section-label {
+    margin-bottom: 20px;
+  }
+
+  .africa .n {
+    color: var(--brand-primary);
+  }
+
+  /* ---- Expectations (light) ---- */
+  .expect h2 {
+    grid-column: 1 / 6;
+    font-size: clamp(40px, 5vw, 76px);
+  }
+
+  .expect-list {
+    grid-column: 7 / 13;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: expect;
+  }
+
+  .expect-list li {
+    counter-increment: expect;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  .expect-list li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .expect-list li::before {
+    content: counter(expect, decimal-leading-zero);
+    padding-top: 3px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+  }
+
+  /* ---- To be announced + closing (dark) ---- */
+  .tba {
+    padding: clamp(80px, 9vw, 128px) 0 clamp(96px, 11vw, 160px);
+  }
+
+  /* One ruled row of items separated by dots, so any number of items reads evenly. */
+  .tba-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
+    margin: 24px 0 0;
+    padding: 24px 0 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .tba-list li {
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text-soft);
+  }
+
+  .tba-list li:not(:last-child)::after {
+    content: '·';
+    margin: 0 16px;
+    color: var(--text-dim);
+  }
+
+  .closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 96px;
+    padding-top: 48px;
+    border-top: 1px solid var(--line);
+  }
+
+  .closing .display {
+    font-size: clamp(40px, 5.6vw, 84px);
+  }
+
+  @media (max-width: 900px) {
+    .intro-text,
+    .intro-photo {
+      grid-column: 1 / -1;
+    }
+
+    .intro-photo {
+      margin-top: 16px;
+    }
+
+    .side,
+    .main,
+    .head h2,
+    .head p,
+    .expect h2,
+    .expect-list {
+      grid-column: 1 / -1;
+    }
+
+    .side {
+      margin-bottom: 20px;
+    }
+
+    .expect-list {
+      margin-top: 32px;
+    }
+
+    .area-list li,
+    .africa .row {
+      grid-template-columns: 40px 1fr;
+      gap: 12px 16px;
+      margin: 0;
+      padding: 24px 0;
+    }
+
+    .area-body {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -296,7 +296,29 @@ const site = defineCollection({
   }),
 });
 
+// The /hackathon page. Date, places, price and registration come from the `hackathon` entries in
+// programDays and ticketTiers, not from here.
+const hackathon = defineCollection({
+  loader: file('./src/content/hackathon.yaml'),
+  schema: ({ image }) =>
+    z.object({
+      id: z.string(),
+      image: image().optional(), // shown beside the page intro
+      imageAlt: z.string().optional(),
+      challengeStatement: z.string(),
+      steps: z.array(z.object({ title: z.string(), body: z.string() })),
+      challengeAreas: z.array(z.object({ title: z.string(), focus: z.string(), examples: z.array(z.string()) })),
+      examplesNote: z.string().optional(),
+      africanContext: z
+        .object({ title: z.string(), body: z.string(), examples: z.array(z.string()).default([]) })
+        .optional(),
+      expectations: z.array(z.string()),
+      toBeAnnounced: z.array(z.string()).default([]),
+    }),
+});
+
 export const collections = {
+  hackathon,
   speakers,
   partners,
   testimonials,
