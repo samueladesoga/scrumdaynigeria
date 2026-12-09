@@ -8,7 +8,7 @@ const articles = (await getCollection('press')).sort((a, b) => a.data.order - b.
 
 {
   articles.length > 0 && (
-    <section class="press" id="press" aria-labelledby="press-title">
+    <section class="press theme-light" id="press" aria-labelledby="press-title">
       <div class="container">
         <div class="row">
           <span id="press-title" class="section-label">As covered by</span>
@@ -66,7 +66,7 @@ const articles = (await getCollection('press')).sort((a, b) => a.data.order - b.
     font-style: italic;
     font-weight: 500;
     letter-spacing: -0.01em;
-    color: #bcc4c1;
+    color: var(--text-soft);
     transition: color 0.2s;
   }
 

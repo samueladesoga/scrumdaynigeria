@@ -22,6 +22,7 @@
   --surface-2: #111d1c; /* cards */
   --line: rgb(243 239 230 / 12%);
   --text: #f3efe6; /* warm white */
+  --text-soft: #d6dbd8; /* secondary body copy */
   --text-muted: #9aa6a4;
   --text-dim: #66716f;
 
@@ -97,6 +98,33 @@ a {
 :focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 3px;
+}
+
+/*
+ * Light "chapter" sections. The page is dark by default; a few calm, content-led sections switch
+ * to warm paper so the scroll reads in chapters (Apple-style) rather than one long dark band.
+ * Tokens are re-pointed here, so any component built on them adapts without its own overrides.
+ */
+.theme-light {
+  --bg: #f5f3ee;
+  --surface-1: #f5f3ee;
+  --surface-2: #ffffff;
+  --line: rgb(18 22 21 / 12%);
+  --text: #121615;
+  --text-soft: #2c3432;
+  --text-muted: #5b6563;
+  --text-dim: #868e8b;
+  --brand-primary-hi: var(--brand-primary-dark);
+  color: var(--text);
+  background: var(--bg);
+}
+
+.theme-light .btn-ghost {
+  border-color: rgb(18 22 21 / 30%);
+}
+
+.theme-light .btn-ghost:hover {
+  background: rgb(18 22 21 / 5%);
 }
 
 .container {

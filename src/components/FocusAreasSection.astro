@@ -9,7 +9,7 @@ const count = words[tracks.length] ?? String(tracks.length);
 
 {
   tracks.length > 0 && (
-    <section class="themes" id="focus-areas" aria-labelledby="focus-areas-title">
+    <section class="themes theme-light" id="focus-areas" aria-labelledby="focus-areas-title">
       <div class="container">
         <div class="head">
           <h2 id="focus-areas-title" class="display">
@@ -41,7 +41,6 @@ const count = words[tracks.length] ?? String(tracks.length);
   .themes {
     padding: clamp(96px, 11vw, 160px) 0;
     background: var(--surface-1);
-    border-block: 1px solid var(--line);
   }
 
   .head {

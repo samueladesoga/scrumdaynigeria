@@ -1,32 +1,63 @@
 ---
-// Partner logos as a single monochrome strip: vector logos are knocked out to white, raster logos
-// (which carry their own background) are shown in greyscale. Full strength on hover.
-// Content: src/content/partners/.
-import { getCollection } from 'astro:content';
+// Partners on the light "paper" band (theme-light), logos in their original brand colours.
+// The headline partner (`headline: true`) gets a full-width panel in its brand colour (`background`);
+// everyone else sits in an even grid of white cells below. Logos made for dark backgrounds
+// (`logoForDark`) are flipped to dark lettering. Content: src/content/partners/.
+import { getCollection, getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 
-const partners = (await getCollection('partners')).sort((a, b) => a.data.order - b.data.order);
+const all = (await getCollection('partners')).sort((a, b) => a.data.order - b.data.order);
+const headline = all.find((p) => p.data.headline);
+const partners = all.filter((p) => p !== headline);
+const eventName = (await getEntry('site', 'config'))?.data.eventName;
 ---
 
 {
-  partners.length > 0 && (
-    <section class="partners" id="partners" aria-labelledby="partners-title">
-      <div class="container row">
-        <span id="partners-title" class="section-label">Partners</span>
-        <ul role="list">
-          {partners.map((partner) => (
-            <li>
-              <a href={partner.data.url} target="_blank" rel="noopener noreferrer" title={partner.data.name}>
-                <Image
-                  class:list={['logo', { raster: partner.data.logo.format !== 'svg' }]}
-                  src={partner.data.logo}
-                  alt={partner.data.name}
-                  height={88}
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
+  all.length > 0 && (
+    <section class="partners theme-light" id="partners" aria-labelledby="partners-title">
+      <div class="container">
+        {headline && (
+          <a
+            class="headline"
+            href={headline.data.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={headline.data.background ? `--panel:${headline.data.background}` : undefined}
+          >
+            <span class="headline-text">
+              <span id="partners-title" class="headline-label">Headline partner</span>
+              {eventName && <span class="headline-event">{eventName}</span>}
+            </span>
+            <Image
+              class:list={['headline-logo', { 'for-dark': headline.data.logoForDark }]}
+              src={headline.data.logo}
+              alt={headline.data.name}
+              height={192}
+            />
+          </a>
+        )}
+
+        {partners.length > 0 && (
+          <>
+            <span id={headline ? undefined : 'partners-title'} class="section-label support-label">
+              {headline ? 'With support from' : 'In partnership with'}
+            </span>
+            <ul role="list">
+              {partners.map((partner) => (
+                <li>
+                  <a href={partner.data.url} target="_blank" rel="noopener noreferrer" title={partner.data.name}>
+                    <Image
+                      class:list={['logo', { 'for-dark': partner.data.logoForDark }]}
+                      src={partner.data.logo}
+                      alt={partner.data.name}
+                      height={88}
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </section>
   )
@@ -34,68 +65,132 @@ const partners = (await getCollection('partners')).sort((a, b) => a.data.order -
 
 <style>
   .partners {
-    padding: 40px 0 48px;
-    border-bottom: 1px solid var(--line);
+    padding: clamp(64px, 7vw, 96px) 0;
   }
 
-  .row {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 32px;
+  /* Headline partner: one full-width panel in the partner's own colour, the only one on the page. */
+  .headline {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: clamp(32px, 4vw, 56px) clamp(28px, 5vw, 72px);
+    border-radius: var(--radius-lg);
+    background: var(--panel, var(--surface-2));
+    color: #121615;
+    text-decoration: none;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .headline:hover,
+  .headline:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -20px rgb(18 22 21 / 35%);
+  }
+
+  .headline-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .headline-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .headline-event {
+    font-family: var(--font-sans);
+    font-variation-settings: 'wdth' 80;
+    font-size: clamp(28px, 3.2vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .partners :global(.headline-logo) {
+    display: block;
+    width: auto;
+    height: clamp(56px, 7vw, 96px);
+    max-width: 50%;
+    object-fit: contain;
+  }
+
+  .headline + .support-label {
+    margin-top: 48px;
   }
 
   ul {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px 48px;
-    list-style: none;
-    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    margin: 28px 0 0;
     padding: 0;
+    list-style: none;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  li {
+    background: var(--surface-2);
   }
 
   a {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 128px;
+    padding: 24px 32px;
+    transition: background 0.25s;
+  }
+
+  a:hover,
+  a:focus-visible {
+    background: #fbfaf7;
   }
 
   .partners :global(.logo) {
     display: block;
-    height: 44px;
     width: auto;
-    max-width: 180px;
+    height: auto;
+    max-width: 100%;
+    max-height: 52px;
     object-fit: contain;
-    filter: brightness(0) invert(1);
-    opacity: 0.55;
-    transition: opacity 0.2s, filter 0.2s;
+    transition: transform 0.3s;
   }
 
-  .partners :global(.logo.raster) {
-    filter: grayscale(1) contrast(1.1);
-    border-radius: 4px;
+  a:hover :global(.logo) {
+    transform: scale(1.04);
   }
 
-  a:hover :global(.logo),
-  a:focus-visible :global(.logo) {
-    opacity: 1;
+  /* White-lettered artwork: invert to dark, then rotate hue back so the brand colour survives. */
+  .partners :global(.for-dark) {
+    filter: invert(1) hue-rotate(180deg) saturate(1.4);
   }
 
-  a:hover :global(.logo.raster) {
-    filter: none;
-  }
-
-  @media (max-width: 900px) {
-    .row {
-      grid-template-columns: 1fr;
+  @media (max-width: 640px) {
+    .headline {
+      flex-direction: column-reverse;
+      align-items: flex-start;
     }
 
     ul {
-      justify-content: flex-start;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    li:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+
+    a {
+      height: 104px;
     }
 
     .partners :global(.logo) {
-      height: 36px;
+      max-height: 36px;
     }
   }
 </style>

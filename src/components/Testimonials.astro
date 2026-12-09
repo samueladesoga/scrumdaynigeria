@@ -14,7 +14,7 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
 
 {
   main && (
-    <section class="voices" aria-labelledby="voices-title">
+    <section class="voices theme-light" aria-labelledby="voices-title">
       <div class="container grid">
         <figure class="main">
           <span id="voices-title" class="section-label">What attendees said</span>
@@ -65,39 +65,40 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: 24px;
-    align-items: start;
+    align-items: stretch;
   }
 
-  figure {
-    margin: 0;
-  }
-
-  blockquote {
-    margin: 0;
-  }
-
+  figure,
+  blockquote,
   blockquote p {
     margin: 0;
   }
 
+  /* Featured quote: label, then the words with a hanging quote mark, credit directly beneath. */
   .main {
-    grid-column: 1 / 9;
+    grid-column: 1 / 8;
+    display: flex;
+    flex-direction: column;
   }
 
   .main blockquote {
-    margin-top: 28px;
-    font-size: clamp(32px, 3.6vw, 52px);
-    letter-spacing: -0.015em;
-    line-height: 1.15;
+    position: relative;
+    margin-top: 56px;
+    font-size: clamp(32px, 3.4vw, 48px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: pretty;
   }
 
   .main blockquote::before {
     content: '“';
-    display: block;
-    height: 0.55em;
+    position: absolute;
+    top: -0.06em;
+    left: -0.62em;
     font-family: var(--font-serif);
-    font-size: 140px;
-    line-height: 0.62;
+    font-size: 1.6em;
+    line-height: 1;
     color: var(--brand-primary);
   }
 
@@ -105,7 +106,7 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-top: 28px;
+    margin-top: 36px;
     font-size: 15px;
     color: var(--text-muted);
   }
@@ -126,30 +127,51 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
     outline-offset: 3px;
   }
 
+  /* Supporting quotes: a quiet ruled list beside a single hairline. */
   .side {
-    grid-column: 10 / 13;
+    grid-column: 9 / 13;
     display: flex;
     flex-direction: column;
-    gap: 40px;
-    padding-top: 44px;
+    padding-left: 40px;
+    border-left: 1px solid var(--line);
+  }
+
+  .side figure {
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .side figure:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .side figure:last-child {
+    padding-bottom: 0;
   }
 
   .side blockquote {
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
     font-size: 18px;
     line-height: 1.5;
-    color: #d6dbd8;
+    color: var(--text-soft);
   }
 
   .side .who {
-    margin-top: 14px;
+    margin-top: 12px;
     font-size: 14px;
   }
 
   .side .who :global(.avatar) {
     width: 40px;
     height: 40px;
+  }
+
+  @media (max-width: 1100px) {
+    .main blockquote::before {
+      position: static;
+      display: block;
+      height: 0.5em;
+    }
   }
 
   @media (max-width: 900px) {
@@ -159,7 +181,14 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
     }
 
     .side {
-      padding-top: 24px;
+      margin-top: 40px;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .side figure:first-child {
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
     }
   }
 </style>

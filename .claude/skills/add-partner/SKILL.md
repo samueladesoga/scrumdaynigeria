@@ -25,6 +25,8 @@ the `partners` schema in `src/content.config.ts`.
    tier: "gold" # optional, sponsors only
    logo: "../../assets/partners/<kebab-name>.svg"
    url: "https://partner-website.com"
+   headline: true # optional — the ONE headline partner: named in the hero kicker and given a
+                  # full-width panel in its brand colour (set `background: "#hex"`) above the grid
    hero: true # optional — also show the logo in the homepage hero's "In partnership with" row
    order: 3
    ---

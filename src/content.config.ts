@@ -31,7 +31,11 @@ const partners = defineCollection({
       tier: z.enum(['platinum', 'gold', 'silver', 'bronze']).optional(),
       logo: image(),
       url: z.string().url(),
-      background: z.string().optional(),
+      background: z.string().optional(), // brand colour behind the logo where it's featured (headline partner)
+      // The one headline partner: named in the hero and given its own brand-colour panel above the grid.
+      headline: z.boolean().default(false),
+      // Logo artwork made for dark backgrounds (e.g. white lettering): flipped to dark on light bands.
+      logoForDark: z.boolean().default(false),
       hero: z.boolean().default(false), // also show this logo in the homepage hero's "In partnership with" row
       order: z.number().default(99),
     }),
