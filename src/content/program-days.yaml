@@ -4,9 +4,9 @@
 
 - id: mixer
   order: 1
-  date: "14 APR 2027"
+  date: "14 April 2027"
   title: "Pre-Event Mixer"
-  description: "An informal evening for speakers and leaders to connect ahead of the main conference."
+  description: "An invitation-only evening for speakers, partners and leaders to connect before the main conference."
   image: "../assets/program/mixer-dinner.jpg"
   imageAlt: "Speakers and leaders smiling together over dinner at the pre-event mixer"
   ctaLabel: "More Info"
@@ -16,7 +16,7 @@
 
 - id: main-day
   order: 2
-  date: "15 APR 2027"
+  date: "15 April 2027"
   title: "Main Conference Day"
   description: "A full day of talks, panels, and hands-on sessions on flow and value in the agentic enterprise."
   image: "../assets/program/main-day-audience.jpg"
@@ -28,9 +28,9 @@
 
 - id: hackathon
   order: 3
-  date: "15 APR 2027"
+  date: "15 April 2027"
   title: "Hackathon"
-  description: "A half-day hackathon where attendees can collaborate on agentic projects and showcase their skills."
+  description: "Four hours, small teams, one brief: build an agentic AI tool an organisation could actually use. What gets built goes into a free library for organisations to copy, adapt and use."
   image: "../assets/program/hackathon-collaboration.jpg"
   imageAlt: "Attendees collaborating around a table during a hands-on session"
   ctaLabel: "What to expect"

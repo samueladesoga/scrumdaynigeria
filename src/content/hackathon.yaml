@@ -44,7 +44,7 @@
       focus: "Enabling responsible AI adoption, governance and accountability."
       examples: ["AI compliance monitoring", "Human-in-the-loop approval systems", "Automated decision auditing"]
 
-  examplesNote: "These examples are illustrative and are not intended to restrict what you can build."
+  examplesNote: "These are examples, not limits. Build whatever solves your problem."
 
   # Applies to every challenge area (decided 2026-12-09).
   africanContext:
@@ -53,11 +53,11 @@
     examples: ["SME inventory management", "Public service accessibility", "Agricultural supply chain coordination"]
 
   expectations:
-    - "A clearly defined real-world problem."
-    - "A working prototype that meaningfully incorporates agentic AI."
-    - "An improvement to an existing workflow or process."
-    - "Measurable or demonstrable value."
-    - "Appropriate consideration for human oversight, reliability and responsible AI adoption."
+    - "A real problem, clearly defined"
+    - "A working prototype with agentic AI at its core"
+    - "A better version of an existing workflow"
+    - "Value you can measure or demonstrate"
+    - "Human oversight and responsible AI built in"
 
   # Shown as "Details to be announced". Remove an item (or move it into the content above) once it's decided.
   toBeAnnounced:

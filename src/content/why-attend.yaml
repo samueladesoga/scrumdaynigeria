@@ -1,0 +1,26 @@
+# Homepage "Why attend" section: one entry per audience, shown side by side.
+# Source: "Scrum Day Nigeria: What's In It For You" (approved 2026-12-10).
+
+- id: attendees
+  order: 1
+  heading: "Why attend"
+  points:
+    - title: "Time to step back."
+      body: "Most teams never stop long enough to ask whether the way they work still makes sense. This is the day you do."
+    - title: "Ideas you can use."
+      body: "Leave with practices you can take straight back to your team, not just inspiration."
+    - title: "Practice, not performance."
+      body: "We design every session so you leave able to do something differently, not just repeat a slogan."
+    - title: "Build, don't just listen."
+      body: "Join the hackathon and build AI tools with a small team."
+
+- id: teams
+  order: 2
+  heading: "Sending your team?"
+  points:
+    - title: "Ideas come back with them."
+      body: "Your people return with practical ways to improve how your organisation works."
+    - title: "Keep good people."
+      body: "People rarely leave good work. They leave long hours, late surprises and work nobody can explain the value of. Fix the work and you keep the people."
+    - title: "Free tools to start from."
+      body: "Take what's built at the hackathon and adapt it to your needs."

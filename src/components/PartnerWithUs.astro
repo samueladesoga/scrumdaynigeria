@@ -1,0 +1,134 @@
+---
+// "Partner with us" pitch on a light band, last before the footer (the footer link points here).
+// Content: src/content/partnership.yaml. Prices are not shown: they live in the partnership pack.
+import { getCollection, getEntry } from 'astro:content';
+
+const entry = (await getCollection('partnership'))[0]?.data;
+const site = (await getEntry('site', 'config'))!.data;
+
+// Set the part of the heading after the comma in serif italic ("Partners, not sponsors.").
+const [lead, ...rest] = entry?.heading.split(', ') ?? [];
+const accent = rest.join(', ');
+const mailto = entry && `mailto:${site.contactEmail}?subject=${encodeURIComponent(entry.emailSubject)}`;
+---
+
+{
+  entry && (
+    <section class="pitch theme-light" id="partner-with-us" aria-labelledby="pitch-title">
+      <div class="container grid">
+        <div class="head">
+          <span class="section-label">{entry.label}</span>
+          <h2 id="pitch-title" class="display">
+            {accent ? (
+              <>
+                {lead},<br />
+                <span class="accent-serif">{accent}</span>
+              </>
+            ) : (
+              entry.heading
+            )}
+          </h2>
+          <p class="intro">{entry.intro}</p>
+          <a class="btn btn-primary" href={mailto}>
+            {entry.ctaLabel} <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <ul class="points">
+          {entry.points.map((p, i) => (
+            <li>
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .pitch {
+    padding: clamp(96px, 11vw, 160px) 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .head {
+    grid-column: 1 / 6;
+  }
+
+  h2 {
+    margin: 20px 0 28px;
+    font-size: clamp(44px, 5.6vw, 88px);
+  }
+
+  h2 .accent-serif {
+    color: var(--brand-primary);
+  }
+
+  .intro {
+    margin: 0 0 36px;
+    max-width: 40ch;
+    font-size: 19px;
+    color: var(--text-soft);
+  }
+
+  .points {
+    grid-column: 7 / 13;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 28px 0 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .n {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--brand-primary);
+  }
+
+  h3 {
+    margin: 10px 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  li p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .head,
+    .points {
+      grid-column: 1 / -1;
+    }
+
+    .points {
+      margin-top: 40px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .points {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -18,6 +18,7 @@ interface Props {
 
 const { site } = Astro.props;
 // Match the edition year in the branding (e.g. "Scrum Day Nigeria 2027"), not the build year.
+// (The copyright line below uses the build year instead.)
 const year = site.eventDate.getUTCFullYear();
 const brandName = site.eventName.replace(new RegExp(`\\s*${year}$`), '');
 const [firstLine, ...rest] = brandName.split(' ');
@@ -66,7 +67,7 @@ const socials = [
         <p class="title">Get involved</p>
         <ul>
           {cfs && <li data-expires={cfs.closesAt}><a href={cfs.url} target="_blank" rel="noopener noreferrer">Speak at Scrum Day</a></li>}
-          <li><a href={`mailto:${site.contactEmail}?subject=Partnership`}>Partner with us</a></li>
+          <li><a href="/#partner-with-us">Partner with us</a></li>
           <li><a href="/blog">Blog</a></li>
         </ul>
       </div>
@@ -80,7 +81,7 @@ const socials = [
     </div>
 
     <div class="base">
-      <p>&copy; {year} Scrum Day Nigeria. All rights reserved.</p>
+      <p>&copy; {new Date().getFullYear()} Scrum Day Nigeria. All rights reserved.</p>
     </div>
   </div>
 </footer>

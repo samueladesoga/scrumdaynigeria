@@ -11,6 +11,8 @@ import Testimonials from '../components/Testimonials.astro';
 import CallForSpeakers from '../components/CallForSpeakers.astro';
 import PressSection from '../components/PressSection.astro';
 import VenueCarousel from '../components/VenueCarousel.astro';
+import WhyAttend from '../components/WhyAttend.astro';
+import PartnerWithUs from '../components/PartnerWithUs.astro';
 import TicketsSection from '../components/TicketsSection.vue';
 import { earlyBirdEndsAt } from '../lib/ticket-pricing';
 import { getCollection, getEntry } from 'astro:content';
@@ -58,7 +60,7 @@ const formatCount = (await getCollection('programDays')).length;
 const heroFacts = [
   { value: data.metrics.expectedParticipants, label: 'practitioners expected' },
   { value: data.metrics.speakers, label: 'speakers & panellists' },
-  { value: String(focusAreaCount), label: 'focus areas' },
+  { value: String(focusAreaCount), label: 'themes' },
   { value: String(formatCount), label: 'ways to take part' },
 ];
 ---
@@ -81,12 +83,14 @@ const heroFacts = [
       organiser={data.organiser}
     />
     <!-- Order follows the visitor's questions: credible? why? (who?) what will I learn? can I speak?
-         was it good? how does the day work? where? how do I buy? Speakers render only once
-         announced; the call for speakers only while open. -->
+         what's in it for me? was it good? how does the day work? where? how do I buy? Then the
+         partner pitch for organisations. Speakers render only once announced; the call for
+         speakers only while open. -->
     <PartnersShowcase />
     <StageIntro />
     <SpeakersShowcase />
     <FocusAreasSection />
+    <WhyAttend />
     <CallForSpeakers />
     <Testimonials />
     <PressSection />
@@ -101,5 +105,6 @@ const heroFacts = [
       eventName={data.eventName}
       renderedAt={Date.now()}
     />
+    <PartnerWithUs />
   </main>
 </Layout>

@@ -209,7 +209,7 @@ const props = defineProps({
   renderedAt: { type: Number, required: true },
   subtitle: {
     type: String,
-    default: 'Group rates apply automatically. Pay securely by card, bank transfer or USSD via Paystack.',
+    default: 'Sending your team? Group rates apply automatically from two people. Pay securely by card, bank transfer or USSD via Paystack.',
   },
 });
 

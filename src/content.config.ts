@@ -287,7 +287,9 @@ const site = defineCollection({
         displayDeadline: z.string(),
         heading: z.string(),
         body: z.string(),
-        lookingFor: z.array(z.string()).default([]),
+        lookingForHeading: z.string().default('What we’re looking for'),
+        // Each item is plain text, or a bold title followed by a sentence.
+        lookingFor: z.array(z.union([z.string(), z.object({ title: z.string(), body: z.string() })])).default([]),
         ctaLabel: z.string().default('Submit a Talk'),
       })
       .optional(),
@@ -302,6 +304,14 @@ const site = defineCollection({
     heroIntro: z.string().optional(),
     highlightsVideoId: z.string().optional(), // YouTube video id for the "aftermovie" card; omit to hide it
     ticketsIncluded: z.array(z.string()).default([]),
+    // Proof strip under the "Why {year}" statement: attendance by edition, then headline stats.
+    // Omit to hide the strip.
+    proof: z
+      .object({
+        growth: z.array(z.object({ year: z.number(), value: z.string(), label: z.string() })).default([]),
+        stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+      })
+      .optional(),
   }),
 });
 
@@ -326,8 +336,36 @@ const hackathon = defineCollection({
     }),
 });
 
+// Homepage "Why attend" section: one entry per audience (attendees, employers sending staff).
+const point = z.object({ title: z.string(), body: z.string() });
+const whyAttend = defineCollection({
+  loader: file('./src/content/why-attend.yaml'),
+  schema: z.object({
+    id: z.string(),
+    order: z.number(),
+    heading: z.string(),
+    points: z.array(point),
+  }),
+});
+
+// Homepage "Partner with us" section. One entry. Prices stay in the partnership pack, not here.
+const partnership = defineCollection({
+  loader: file('./src/content/partnership.yaml'),
+  schema: z.object({
+    id: z.string(),
+    label: z.string(),
+    heading: z.string(),
+    intro: z.string(),
+    points: z.array(point),
+    ctaLabel: z.string(),
+    emailSubject: z.string(),
+  }),
+});
+
 export const collections = {
   hackathon,
+  whyAttend,
+  partnership,
   speakers,
   partners,
   testimonials,

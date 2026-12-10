@@ -7,6 +7,7 @@ import poster from '../assets/event-photos/01-stage-welcome-group.jpg';
 
 const site = await getEntry('site', 'config');
 const videoId = site?.data.highlightsVideoId;
+const proof = site?.data.proof; // attendance by edition + headline stats (site.yaml → proof)
 const year = site!.data.eventDate.getUTCFullYear();
 ---
 
@@ -18,8 +19,8 @@ const year = site!.data.eventDate.getUTCFullYear();
     <div class="main">
       <h2 id="statement-title" class="big">
         AI is changing the speed and shape of work.{' '}
-        <span class="dim">But faster output doesn’t mean more value. If you only speed up one team, you just move the bottleneck.</span>{' '}
-        Scrum Day Nigeria is a day about improving flow across the whole value chain.
+        <span class="dim">Automate a broken process and you get a bigger mess, faster. Speed up one team and you just move the bottleneck.</span>{' '}
+        Scrum Day Nigeria is a day to step back and fix how value flows, before you automate it.
       </h2>
 
       {
@@ -34,6 +35,23 @@ const year = site!.data.eventDate.getUTCFullYear();
               </span>
             </button>
           </div>
+        )
+      }
+      {
+        proof && (proof.growth.length > 0 || proof.stats.length > 0) && (
+          <ul class="proof" aria-label="Scrum Day Nigeria in numbers">
+            {proof.growth.map((g, i) => (
+              <li class:list={['fact', 'growth', { future: i === proof.growth.length - 1 }]}>
+                <span class="year">{g.year}</span>
+                <span class="value">{g.value}</span> {g.label}
+              </li>
+            ))}
+            {proof.stats.map((s) => (
+              <li class="fact stat">
+                <span class="value">{s.value}</span> {s.label}
+              </li>
+            ))}
+          </ul>
         )
       }
     </div>
@@ -173,6 +191,91 @@ const year = site!.data.eventDate.getUTCFullYear();
     font-size: 14px;
     font-weight: 400;
     color: var(--text-muted);
+  }
+
+  /* Proof strip: attendance by edition, then the headline stats, on one ruled row. */
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin: 64px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .fact {
+    padding: 24px 20px 0 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--text-muted);
+  }
+
+  .fact + .fact {
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
+  }
+
+  .proof .year {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+  }
+
+  .proof .value {
+    display: block;
+    margin-bottom: 6px;
+    font-variation-settings: 'wdth' 80;
+    font-size: clamp(32px, 3.4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .growth.future .value {
+    color: var(--brand-primary);
+  }
+
+  /* Stats carry no year label: drop them to line up with the growth figures. */
+  .stat {
+    padding-top: calc(24px + 13px * 1.35 + 8px);
+  }
+
+  @media (max-width: 900px) {
+    .proof {
+      grid-template-columns: repeat(3, 1fr);
+      row-gap: 32px;
+      margin-top: 40px;
+    }
+
+    .fact:nth-child(4) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .stat {
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .proof {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .fact:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .fact:nth-child(4) {
+      padding-left: 20px;
+      border-left: 1px solid var(--line);
+    }
   }
 
   @media (max-width: 900px) {

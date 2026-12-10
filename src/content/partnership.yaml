@@ -1,0 +1,19 @@
+# Homepage "Partner with us" section (the footer's "Partner with us" link points here).
+# Prices are deliberately not on the site: they live in the partnership pack.
+# Source: "Scrum Day Nigeria: What's In It For You" + partnership deck (approved 2026-12-10).
+
+- id: pitch
+  label: "Partner with us"
+  heading: "Partners, not sponsors."
+  intro: "Partnering with Scrum Day Nigeria isn't a logo on a banner for one day. It's a year-long relationship."
+  points:
+    - title: "Stand for something."
+      body: "Put your brand behind better ways of working, not behind the AI hype."
+    - title: "Meet scarce talent."
+      body: "People with real business-agility experience are a small group in Nigeria. This is where they gather."
+    - title: "Year-round support."
+      body: "Consulting credits, help putting conference ideas into practice, and a case study to share the following year."
+    - title: "Co-own the hackathon."
+      body: "Put your name on the tools built for the ecosystem."
+  ctaLabel: "Request the partnership pack"
+  emailSubject: "Partnership pack request"

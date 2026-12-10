@@ -23,10 +23,18 @@ const cfs = openCallForSpeakers(site?.data.callForSpeakers);
         <div class="aside">
           {cfs.lookingFor.length > 0 && (
             <>
-              <p class="aside-label">What we’re looking for</p>
+              <p class="aside-label">{cfs.lookingForHeading}</p>
               <ol>
                 {cfs.lookingFor.map((item) => (
-                  <li>{item}</li>
+                  <li>
+                    {typeof item === 'string' ? (
+                      item
+                    ) : (
+                      <span>
+                        <strong>{item.title}</strong> {item.body}
+                      </span>
+                    )}
+                  </li>
                 ))}
               </ol>
             </>

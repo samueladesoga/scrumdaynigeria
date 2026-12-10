@@ -3,16 +3,16 @@ config:
   eventName: Scrum Day Nigeria 2027
   theme: "Flow and Value in the Agentic Enterprise"
   themeEmphasis: "Agentic" # this word of the theme is set in serif italic in the hero
-  heroIntro: "A one-day conference for product, delivery and engineering leaders putting AI to work, with real implementations, not slideware."
+  heroIntro: "One day to rethink how work gets done before you automate it. Real implementations from product, delivery and engineering teams, not slideware."
   # Full-bleed hero photo. Pick a wide (landscape) shot of a full room; the left side sits under the
   # headline and gets darkened, so keep the main subject centre/right. Event photos live in
   # src/assets/event-photos/.
   heroImage: "../assets/event-photos/05-panel-audience-wide.jpg"
   heroImageAlt: "A packed ballroom watching a panel on the main stage at Scrum Day Nigeria"
-  tagline: "Flow and Value in the Agentic Enterprise."
+  tagline: "Flow and Value in the Agentic Enterprise: a one-day conference and hackathon in Lagos on 15 April 2027, for 500+ product, delivery and engineering practitioners."
   eventDate: 2027-04-15
-  displayDate: "15th April, 2027"
-  displayTime: "9am - 5pm"
+  displayDate: "15 April 2027"
+  displayTime: "9am–5pm"
   venueName: "Lagos Oriental Hotel"
   venueAddress: "Victoria Island, Lagos"
   ticketUrl: "/#tickets" # all "Get Tickets" buttons go to the pricing section; payment links live in ticket-tiers.yaml
@@ -30,9 +30,9 @@ config:
 
   preEvent:
     date: 2027-04-14
-    displayDate: "14th April, 2027"
+    displayDate: "14 April 2027"
     title: "Pre-Event Mixer"
-    description: "An informal evening to connect with speakers and fellow attendees ahead of the main conference."
+    description: "An invitation-only evening for speakers, partners and leaders to connect before the main conference."
 
   whoShouldAttend:
     - Product Managers
@@ -63,13 +63,15 @@ config:
     open: true
     url: "https://docs.google.com/forms/d/e/1FAIpQLScb5TnoAwGqHqHyFeAdiB5mFF6lHa4hYys9BHZeoUwDRRUAtQ/viewform"
     deadline: 2026-12-11
-    displayDeadline: "11th December, 2026"
-    heading: "Your story belongs on this stage."
-    body: "We're looking for practitioners from across the agentic enterprise — individuals, teams and organisations weaving AI into how work gets done. Bring real implementations, not slideware."
+    displayDeadline: "11 December 2026"
+    heading: "Bring us what actually happened."
+    body: "We want practitioners from across the agentic enterprise: people, teams and organisations putting AI into how work gets done. Tell us what you tried, what worked and what didn't."
+    lookingForHeading: "What earns a slot"
     lookingFor:
-      - "Real implementations — the wins and the failures"
-      - "A clear line to flow and value creation"
-      - "Practical lessons attendees can apply on Monday"
+      - { title: "The failure, not just the win.", body: "What broke teaches the room more than what shipped." }
+      - { title: "Value, not just speed.", body: "If the story ends at \"we went faster\", it isn't finished." }
+      - { title: "Evidence, not anecdote.", body: "Show what changed, how you knew, and what it cost." }
+      - { title: "One thing the room can try.", body: "A practice people can use, not a framework to admire." }
     ctaLabel: "Submit a Talk"
 
   # Shown after "In partnership with" in the hero until a partner file has `hero: true` — their
@@ -83,3 +85,13 @@ config:
     - Refreshments
     - Materials
     - Certificate of Attendance
+
+  # Proof strip under the "Why 2027" statement. Source: partnership deck (2026 edition figures).
+  proof:
+    growth:
+      - { year: 2025, value: "150", label: "attendees" }
+      - { year: 2026, value: "350", label: "attendees" }
+      - { year: 2027, value: "500+", label: "expected" }
+    stats:
+      - { value: "72%", label: "make or influence technology decisions" }
+      - { value: "8+ years", label: "average industry experience" }
