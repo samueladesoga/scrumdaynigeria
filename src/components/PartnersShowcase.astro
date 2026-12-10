@@ -74,7 +74,7 @@ const eventName = (await getEntry('site', 'config'))?.data.eventName;
     align-items: center;
     justify-content: space-between;
     gap: 32px;
-    padding: clamp(32px, 4vw, 56px) clamp(28px, 5vw, 72px);
+    padding: 20px clamp(28px, 5vw, 72px);
     border-radius: var(--radius-lg);
     background: var(--panel, var(--surface-2));
     color: #121615;
@@ -138,7 +138,8 @@ const eventName = (await getEntry('site', 'config'))?.data.eventName;
     background: var(--surface-2);
   }
 
-  a {
+  /* Grid tiles only: the headline panel is also a link and must size to its content. */
+  li a {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -175,6 +176,8 @@ const eventName = (await getEntry('site', 'config'))?.data.eventName;
     .headline {
       flex-direction: column-reverse;
       align-items: flex-start;
+      gap: 20px;
+      padding-block: 28px;
     }
 
     ul {
@@ -185,7 +188,7 @@ const eventName = (await getEntry('site', 'config'))?.data.eventName;
       grid-column: span 2;
     }
 
-    a {
+    li a {
       height: 104px;
     }
 

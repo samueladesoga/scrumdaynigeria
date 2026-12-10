@@ -31,7 +31,7 @@ const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${data.venueNa
   <div class="container content">
     <span class="section-label">The venue</span>
     <h2 id="venue-title" class="display">{data.venueName}</h2>
-    <p class="where">{data.venueAddress} · {data.displayDate} · {data.displayTime}</p>
+    <p class="where">{data.venueAddress} · {data.displayDate} · <span class="nowrap">{data.displayTime}</span></p>
     <a class="btn btn-ghost" href={mapsUrl} target="_blank" rel="noopener noreferrer">
       Open in Google Maps <span aria-hidden="true">↗</span>
     </a>
@@ -100,6 +100,10 @@ const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${data.venueNa
     max-width: 10ch;
     margin-top: 14px;
     font-size: clamp(44px, 6vw, 92px);
+  }
+
+  .nowrap {
+    white-space: nowrap;
   }
 
   .where {

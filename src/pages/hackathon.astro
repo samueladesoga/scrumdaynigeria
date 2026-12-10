@@ -13,6 +13,7 @@ const hackathon = (await getEntry('hackathon', 'details'))?.data;
 const day = (await getEntry('programDays', 'hackathon'))?.data;
 const tier = (await getEntry('ticketTiers', 'hackathon'))?.data;
 if (!hackathon) throw new Error('Missing hackathon entry (src/content/hackathon.yaml)');
+const intro = hackathon.intro ?? day?.description;
 
 const registerUrl = tier?.url ?? '';
 const registerLabel = tier?.ctaLabel ?? 'Register';
@@ -27,7 +28,7 @@ const facts = [
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Layout title="Hackathon" description={day?.description}>
+<Layout title="Hackathon" description={intro}>
   <Header nav={data.nav} ticketUrl={data.ticketUrl} />
 
   <main>
@@ -36,7 +37,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <div class="intro-text">
         <span class="section-label">{data.eventName}</span>
         <h1 class="display">Hackathon</h1>
-        {day?.description && <p class="lead">{day.description}</p>}
+        {intro && <p class="lead">{intro}</p>}
 
         <div class="actions">
           {

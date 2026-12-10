@@ -6,6 +6,8 @@
 # in program-days.yaml and ticket-tiers.yaml, so they only ever need changing in one place.
 
 - id: details
+  # Page intro and search description. The homepage card uses the shorter line in program-days.yaml.
+  intro: "Four hours, small teams, one brief: build an agentic AI tool an organisation could actually use. What gets built goes into a free library for organisations to copy, adapt and use."
   # Colour-corrected, sharpened and upscaled from the organisers' IMG_0717.jpg (2017).
   image: "../assets/hackathon/teams-at-work.jpg"
   imageAlt: "Participants working on laptops around long tables during a hackathon"

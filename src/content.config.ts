@@ -322,6 +322,7 @@ const hackathon = defineCollection({
   schema: ({ image }) =>
     z.object({
       id: z.string(),
+      intro: z.string().optional(), // page intro + meta description; falls back to the programme card text
       image: image().optional(), // shown beside the page intro
       imageAlt: z.string().optional(),
       challengeStatement: z.string(),
