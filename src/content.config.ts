@@ -325,6 +325,7 @@ const hackathon = defineCollection({
       intro: z.string().optional(), // page intro + meta description; falls back to the programme card text
       image: image().optional(), // shown beside the page intro
       imageAlt: z.string().optional(),
+      whyTakePart: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
       challengeStatement: z.string(),
       steps: z.array(z.object({ title: z.string(), body: z.string() })),
       challengeAreas: z.array(z.object({ title: z.string(), focus: z.string(), examples: z.array(z.string()) })),

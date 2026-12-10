@@ -8,9 +8,18 @@
 - id: details
   # Page intro and search description. The homepage card uses the shorter line in program-days.yaml.
   intro: "Four hours, small teams, one brief: build an agentic AI tool an organisation could actually use. What gets built goes into a free library for organisations to copy, adapt and use."
-  # Colour-corrected, sharpened and upscaled from the organisers' IMG_0717.jpg (2017).
-  image: "../assets/hackathon/teams-at-work.jpg"
-  imageAlt: "Participants working on laptops around long tables during a hackathon"
+  # A Scrum Day Nigeria roundtable until there are photos from the first hackathon (2027).
+  image: "../assets/event-photos/08-roundtable-discussion.jpg"
+  imageAlt: "Scrum Day Nigeria attendees working through a problem together around a table"
+  # "Why take part" block at the top of the brief.
+  whyTakePart:
+    - title: "Build something that lasts."
+      body: "Your tool joins a free library organisations can copy and use."
+    - title: "Work with practitioners."
+      body: "Small teams, real problems, people who do this for a living."
+    - title: "Get seen."
+      body: "Show your work to the organisations and partners in the room."
+
   challengeStatement: >-
     Identify a real-world organisational challenge and build an agentic AI solution that improves the
     flow of work, strengthens decision-making or enables better value delivery.

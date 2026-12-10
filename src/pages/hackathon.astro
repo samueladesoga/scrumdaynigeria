@@ -18,10 +18,12 @@ const intro = hackathon.intro ?? day?.description;
 const registerUrl = tier?.url ?? '';
 const registerLabel = tier?.ctaLabel ?? 'Register';
 const pendingLabel = tier?.pendingLabel ?? 'Registration opens soon';
+// Until registration opens, the closing call to action collects interest by email instead of a dead button.
+const notifyHref = `mailto:${data.contactEmail}?subject=${encodeURIComponent('Hackathon registration: please let me know')}`;
 
 const facts = [
   day?.date && { label: 'Date', value: day.date },
-  day?.spotsLabel && { label: 'Places', value: day.spotsLabel },
+  day?.spotsLabel && { label: 'Places', value: day.spotsLabel.replace(/\s*spots$/i, '') },
   tier?.price && { label: 'Cost', value: tier.priceNote ?? tier.price },
 ].filter((f): f is { label: string; value: string } => Boolean(f));
 
@@ -42,14 +44,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <div class="actions">
           {
             registerUrl ? (
-              <a class="btn btn-primary" href={registerUrl} target="_blank" rel="noopener noreferrer">
-                {registerLabel} <span class="arrow" aria-hidden="true">→</span>
-              </a>
+              <>
+                <a class="btn btn-primary" href={registerUrl} target="_blank" rel="noopener noreferrer">
+                  {registerLabel} <span class="arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="btn btn-ghost" href="#challenge-areas">See the challenge areas</a>
+              </>
             ) : (
-              <span class="btn is-pending" aria-disabled="true">{pendingLabel}</span>
+              <>
+                <a class="btn btn-primary" href="#challenge-areas">
+                  See the challenge areas <span class="arrow" aria-hidden="true">→</span>
+                </a>
+                <span class="status"><span class="dot" aria-hidden="true" />{pendingLabel}</span>
+              </>
             )
           }
-          <a class="btn btn-ghost" href="#challenge-areas">See the challenge areas</a>
         </div>
         </div>
 
@@ -84,6 +93,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <!-- The brief -->
     <section class="brief theme-light" aria-labelledby="brief-title">
+      {
+        hackathon.whyTakePart.length > 0 && (
+          <div class="container grid why-row">
+            <div class="side">
+              <h2 class="section-label">Why take part</h2>
+            </div>
+            <ul class="main why-list" role="list">
+              {hackathon.whyTakePart.map((p) => (
+                <li>
+                  <h3>{p.title}</h3>
+                  <p>{p.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
       <div class="container grid">
         <div class="side">
           <span id="brief-title" class="section-label">The challenge</span>
@@ -191,7 +217,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 {registerLabel} <span class="arrow" aria-hidden="true">→</span>
               </a>
             ) : (
-              <span class="btn is-pending" aria-disabled="true">{pendingLabel}</span>
+              <a class="btn btn-primary" href={notifyHref}>
+                Email me when registration opens <span class="arrow" aria-hidden="true">→</span>
+              </a>
             )
           }
         </div>
@@ -241,10 +269,67 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin-top: 40px;
   }
 
-  .is-pending {
-    border-color: var(--line);
+  /* Registration not open yet: a quiet status note beside the main button (lime = "live"/deadline). */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px;
+    font-size: 15px;
     color: var(--text-muted);
-    cursor: default;
+  }
+
+  .status .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brand-lime);
+    box-shadow: 0 0 0 4px rgb(209 226 126 / 15%);
+  }
+
+  /* "Why take part": three short points above the brief, ruled off from it. */
+  .why-row {
+    margin-bottom: clamp(72px, 8vw, 112px);
+  }
+
+  .why-row .section-label {
+    margin: 0;
+  }
+
+  .why-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .why-list li {
+    padding-top: 20px;
+    border-top: 2px solid var(--brand-primary);
+  }
+
+  .why-list h3 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .why-list p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .why-list {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 20px;
+    }
   }
 
   .facts {
@@ -477,26 +562,32 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* One ruled row of items separated by dots, so any number of items reads evenly. */
+  /* Each item carries a leading dot in a 36px gutter. The list is pulled 36px left and clipped back,
+     so the dot of whichever item starts a line is hidden: no separators dangle at line ends. */
   .tba-list {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 0;
-    margin: 24px 0 0;
+    margin: 24px 0 0 -36px;
     padding: 24px 0 0;
     list-style: none;
     border-top: 1px solid var(--line);
+    clip-path: inset(0 0 0 36px);
   }
 
   .tba-list li {
+    position: relative;
+    padding-left: 36px;
     font-size: clamp(20px, 2vw, 26px);
     font-weight: 500;
     letter-spacing: -0.01em;
     color: var(--text-soft);
   }
 
-  .tba-list li:not(:last-child)::after {
+  .tba-list li::before {
     content: '·';
-    margin: 0 16px;
+    position: absolute;
+    left: 13px;
     color: var(--text-dim);
   }
 
