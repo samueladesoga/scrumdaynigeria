@@ -25,7 +25,7 @@ const fromPrice =
     ? new Intl.NumberFormat('en-NG', { style: 'currency', currency, maximumFractionDigits: 0 }).format(lowest)
     : null;
 
-// "Brought to you by" strip credits the organiser (site config); it sits at the top of the sticky
+// "Organised by" strip credits the organiser (site config); it sits at the top of the sticky
 // header, so it stays in view with the menu. The headline partner (partner with `headline: true`) is paired
 // with the Scrum Day Nigeria logo in the menu bar itself.
 const organiser = (await getEntry('site', 'config'))?.data.organiser;
@@ -51,7 +51,7 @@ const isActive = (href: string) => {
       <div class="credit-strip">
         <div class="container credit-wrap">
           <span class="credit">
-            Brought to you by
+            Organised by
             <a href={organiser.url} target="_blank" rel="noopener noreferrer" class="credit-org">
               <img src={organiser.logo} alt={organiser.name} height="16" />
             </a>
