@@ -13,6 +13,12 @@ interface HeroPartner {
   logo: string;
 }
 
+interface Organiser {
+  name: string;
+  url: string;
+  logo: string;
+}
+
 interface Props {
   displayDate: string;
   venueName: string;
@@ -25,6 +31,7 @@ interface Props {
   imageAlt?: string;
   facts: Fact[];
   heroPartners?: HeroPartner[];
+  organiser?: Organiser;
 }
 
 const {
@@ -39,6 +46,7 @@ const {
   imageAlt = '',
   facts,
   heroPartners = [],
+  organiser,
 } = Astro.props;
 
 const ticketIsExternal = ticketUrl.startsWith('http');
@@ -83,12 +91,16 @@ const splitPlus = (value: string) => {
     <p class="kicker">
       <span>{displayDate}</span>
       <span>{venueName}, {venueAddress}</span>
-      <span>
-        Organised by
-        <a href="https://www.valuehut.co/" target="_blank" rel="noopener noreferrer" class="org">
-          <img src="/valuehut-logo-light.svg" alt="ValueHut Consulting" height="18" />
-        </a>
-      </span>
+      {
+        organiser && (
+          <span>
+            Organised by
+            <a href={organiser.url} target="_blank" rel="noopener noreferrer" class="org">
+              <img src={organiser.logo} alt={organiser.name} height="18" />
+            </a>
+          </span>
+        )
+      }
     </p>
 
     <h1 id="hero-title" class="display title">

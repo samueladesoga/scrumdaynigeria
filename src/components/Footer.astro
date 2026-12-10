@@ -12,6 +12,7 @@ interface Props {
     ticketUrl: string;
     social: { instagram?: string; linkedin?: string; twitter?: string; facebook?: string };
     callForSpeakers?: { open: boolean; url: string; deadline: Date };
+    organiser?: { name: string; url: string; logo: string };
   };
 }
 
@@ -42,12 +43,16 @@ const socials = [
       <div>
         <p class="title">{site.displayDate}</p>
         <p>{site.venueName}<br />{site.venueAddress}</p>
-        <p class="org">
-          Organised by
-          <a href="https://www.valuehut.co/" target="_blank" rel="noopener noreferrer">
-            <img src="/valuehut-logo-light.svg" alt="ValueHut Consulting" height="22" />
-          </a>
-        </p>
+        {
+          site.organiser && (
+            <p class="org">
+              Organised by
+              <a href={site.organiser.url} target="_blank" rel="noopener noreferrer">
+                <img src={site.organiser.logo} alt={site.organiser.name} height="22" />
+              </a>
+            </p>
+          )
+        }
       </div>
       <div>
         <p class="title">Event</p>

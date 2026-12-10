@@ -17,7 +17,7 @@ config:
   venueAddress: "Victoria Island, Lagos"
   ticketUrl: "/#tickets" # all "Get Tickets" buttons go to the pricing section; payment links live in ticket-tiers.yaml
   contactEmail: "info@scrumday.ng"
-  # Credited as "Organised by" in the sticky strip at the top of every page.
+  # Credited as "Organised by" in the sticky header strip, the homepage hero and the footer.
   organiser:
     name: "ValueHut Consulting"
     url: "https://www.valuehut.co/"
