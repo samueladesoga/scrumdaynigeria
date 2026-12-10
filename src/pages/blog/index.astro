@@ -10,7 +10,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 );
 ---
 
-<Layout title="Blog" description="News and updates from Scrum Day Nigeria.">
+<Layout title="Blog" description="Ideas and field notes from Scrum Day Nigeria: arguments, evidence and lessons on flow, value and the agentic enterprise.">
   <Header nav={site!.data.nav} ticketUrl={site!.data.ticketUrl} />
 
   <main>
