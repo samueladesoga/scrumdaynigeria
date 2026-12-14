@@ -63,8 +63,8 @@ config:
   callForSpeakers:
     open: true
     url: "https://docs.google.com/forms/d/e/1FAIpQLScb5TnoAwGqHqHyFeAdiB5mFF6lHa4hYys9BHZeoUwDRRUAtQ/viewform"
-    deadline: 2026-12-11
-    displayDeadline: "11 December 2026"
+    deadline: 2026-12-22
+    displayDeadline: "22 December 2026"
     heading: "Bring us what actually happened."
     body: "We want practitioners from across the agentic enterprise: people, teams and organisations putting AI into how work gets done. Tell us what you tried, what worked and what didn't."
     lookingForHeading: "What earns a slot"
