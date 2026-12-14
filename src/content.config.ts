@@ -120,20 +120,6 @@ const learningTracks = defineCollection({
   }),
 });
 
-const pastEditions = defineCollection({
-  loader: file('./src/content/past-editions.yaml'),
-  schema: ({ image }) =>
-    z.object({
-      id: z.string(),
-      year: z.number(),
-      title: z.string(),
-      summary: z.string(),
-      attendeeCount: z.string().optional(),
-      coverImage: image().optional(),
-      link: z.string().optional(),
-    }),
-});
-
 // The event-day summary cards on the homepage "program" stage (mirrors the
 // old site's Pre-Event Mixer / Main Conference Day split).
 const programDays = defineCollection({
@@ -252,19 +238,9 @@ const site = defineCollection({
       })
       .optional(),
     metrics: z.object({
-      days: z.string(),
       expectedParticipants: z.string(),
       speakers: z.string(),
     }),
-    preEvent: z
-      .object({
-        date: z.coerce.date(),
-        displayDate: z.string(),
-        title: z.string(),
-        description: z.string(),
-      })
-      .optional(),
-    whoShouldAttend: z.array(z.string()),
     social: z.object({
       instagram: z.string().url().optional(),
       linkedin: z.string().url().optional(),
@@ -293,9 +269,6 @@ const site = defineCollection({
         ctaLabel: z.string().default('Submit a Talk'),
       })
       .optional(),
-    // Fallback text after "In partnership with" in the hero, shown until a partner has `hero: true`
-    // (then their logos replace it). Omit to hide the line while no hero partners exist.
-    heroPartnersNote: z.string().optional(),
     // Homepage hero: a full-bleed event photo behind the headline, an optional word of the theme
     // to set in serif italic (must appear in `theme`), and a one-sentence intro under the headline.
     heroImage: image().optional(),
@@ -375,7 +348,6 @@ export const collections = {
   blog,
   agenda,
   learningTracks,
-  pastEditions,
   programDays,
   ticketTiers,
   venuePhotos,

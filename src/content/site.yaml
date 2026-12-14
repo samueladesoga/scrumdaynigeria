@@ -25,23 +25,8 @@ config:
     logo: "/valuehut-logo-light.svg"
 
   metrics:
-    days: "1"
     expectedParticipants: "500+"
     speakers: "15+"
-
-  preEvent:
-    date: 2027-04-14
-    displayDate: "14 April 2027"
-    title: "Pre-Event Mixer"
-    description: "An invitation-only evening for speakers, partners and leaders to connect before the main conference."
-
-  whoShouldAttend:
-    - Product Managers
-    - Scrum Masters & Agile Coaches
-    - Software Engineers
-    - Product Designers
-    - Engineering & Product Leaders
-    - Anyone building AI-enabled products and teams
 
   social: # TODO: confirm real handles — these are placeholders
     instagram: "https://instagram.com/scrumdayng"
@@ -74,10 +59,6 @@ config:
       - { title: "Evidence, not anecdote.", body: "Show what changed, how you knew, and what it cost." }
       - { title: "One thing the room can try.", body: "A practice people can use, not a framework to admire." }
     ctaLabel: "Submit a Talk"
-
-  # Shown after "In partnership with" in the hero until a partner file has `hero: true` — their
-  # logos then replace this text. Delete this line to hide the row while there are no hero partners.
-  heroPartnersNote: "To be announced"
 
   highlightsVideoId: "N60IdjHL_4k"
 

@@ -41,7 +41,6 @@ Everything editable lives under `src/content/` — no code changes needed to upd
 | `ticketTiers` | `src/content/ticket-tiers.yaml` | Pricing cards, grouped by `category` |
 | `venuePhotos` | `src/content/venue-photos.yaml` | Full-bleed venue carousel photos |
 | `learningTracks` | `src/content/learning-tracks.yaml` | This year's focus areas, shown in the homepage Focus Areas section |
-| `pastEditions` | `src/content/past-editions.yaml` | Past edition summaries (not yet on a page) |
 | `site` | `src/content/site.yaml` | Global config: dates, venue, nav, socials, ticket link |
 
 Every collection has a Zod schema in `src/content.config.ts` — check there for the exact fields
@@ -81,9 +80,7 @@ extra config needed.
   `src/assets/event-photos/`. Swap it for a newer wide shot of a full room when one is available.
 - `src/assets/placeholders/*`: generic teal/lime placeholder stand-ins for speaker headshots,
   partner logos, and cover images — replace with real photography/logos as they come in. The
-  real logo is already wired up (`public/brand-icon.png`, `public/brand-lockup.png`, favicon).
-- The footer newsletter signup form has no backend wired up (matching the reference template) —
-  connect it to a real email service (Mailchimp, ConvertKit, etc.) before relying on it.
+  real logo is already wired up (`public/brand-lockup-light.svg` in the header, favicon).
 
 ## Ticket payments (Paystack)
 
