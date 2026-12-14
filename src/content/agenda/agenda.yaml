@@ -2,31 +2,234 @@
 # `speakerIds` reference the filename (without extension) of a file in src/content/speakers/.
 # `track` references an `id` from src/content/learning-tracks.yaml.
 #
-# NOTE: this is a placeholder skeleton for 2027 — replace times/titles once confirmed.
+# Shape of the day (agreed Dec 2026): registration 8–9am; programme 9am–5pm; 30-min keynotes;
+# two parallel tracks in the morning; one track alongside the hackathon in the afternoon;
+# 10-min break after every session; everyone reconvenes for pitches, prizes and close.
+# Entries sharing a startTime run in parallel — `location` tells them apart.
 
 - id: registration
   day: "2027-04-15"
   dayLabel: "Main Conference Day"
-  startTime: "09:00"
-  endTime: "09:30"
+  startTime: "08:00"
+  endTime: "09:00"
   title: "Registration & Welcome Coffee"
+  description: "Collect your badge, grab a coffee and find your seat before the programme starts at 9am."
   type: registration
   speakerIds: []
 
-- id: opening-keynote
+- id: welcome
   day: "2027-04-15"
   dayLabel: "Main Conference Day"
-  startTime: "09:30"
-  endTime: "10:15"
+  startTime: "09:00"
+  endTime: "09:10"
+  title: "Welcome & Opening"
+  type: plenary
+  speakerIds: []
+  location: "Main Hall"
+
+- id: keynote-1
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "09:10"
+  endTime: "09:40"
   title: "Opening Keynote: Flow and Value in the Agentic Enterprise"
+  description: "Speaker to be announced."
   type: keynote
   speakerIds: []
+  location: "Main Hall"
 
-- id: closing-panel
+- id: break-1
   day: "2027-04-15"
   dayLabel: "Main Conference Day"
-  startTime: "16:00"
-  endTime: "17:00"
-  title: "Closing Panel: The Road Ahead for Agentic Teams"
-  type: panel
+  startTime: "09:40"
+  endTime: "09:50"
+  title: "Break"
+  type: break
   speakerIds: []
+
+- id: session-a1
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "09:50"
+  endTime: "10:30"
+  title: "Track A session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Main Hall"
+
+- id: session-b1
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "09:50"
+  endTime: "10:30"
+  title: "Track B session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Room B"
+
+- id: break-2
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "10:30"
+  endTime: "10:40"
+  title: "Break"
+  type: break
+  speakerIds: []
+
+- id: session-a2
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "10:40"
+  endTime: "11:20"
+  title: "Track A session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Main Hall"
+
+- id: session-b2
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "10:40"
+  endTime: "11:20"
+  title: "Track B session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Room B"
+
+- id: break-3
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "11:20"
+  endTime: "11:30"
+  title: "Break"
+  type: break
+  speakerIds: []
+
+- id: session-a3
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "11:30"
+  endTime: "12:10"
+  title: "Track A session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Main Hall"
+
+- id: session-b3
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "11:30"
+  endTime: "12:10"
+  title: "Track B session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Room B"
+
+- id: break-4
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "12:10"
+  endTime: "12:20"
+  title: "Break"
+  type: break
+  speakerIds: []
+
+- id: keynote-2
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "12:20"
+  endTime: "12:50"
+  title: "Keynote — to be announced"
+  description: "Speaker to be announced."
+  type: keynote
+  speakerIds: []
+  location: "Main Hall"
+
+- id: lunch
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "12:50"
+  endTime: "13:50"
+  title: "Lunch"
+  type: break
+  speakerIds: []
+
+- id: session-c1
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "13:50"
+  endTime: "14:30"
+  title: "Session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Main Hall"
+
+- id: hackathon
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "13:50"
+  endTime: "16:10"
+  title: "Hackathon"
+  description: "Teams build all afternoon, running alongside the main hall sessions. Pitches and prizes close the day."
+  type: hackathon
+  speakerIds: []
+  location: "Room B"
+
+- id: break-5
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "14:30"
+  endTime: "14:40"
+  title: "Break"
+  type: break
+  speakerIds: []
+
+- id: session-c2
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "14:40"
+  endTime: "15:20"
+  title: "Session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Main Hall"
+
+- id: break-6
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "15:20"
+  endTime: "15:30"
+  title: "Break"
+  type: break
+  speakerIds: []
+
+- id: session-c3
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "15:30"
+  endTime: "16:10"
+  title: "Session — to be announced"
+  type: session
+  speakerIds: []
+  location: "Main Hall"
+
+- id: break-7
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "16:10"
+  endTime: "16:20"
+  title: "Break"
+  description: "Everyone back to the Main Hall."
+  type: break
+  speakerIds: []
+
+- id: closing
+  day: "2027-04-15"
+  dayLabel: "Main Conference Day"
+  startTime: "16:20"
+  endTime: "17:00"
+  title: "Hackathon Pitches, Prizes & Close"
+  description: "The whole conference comes back together: hackathon teams pitch, winners are announced, and we close the day."
+  type: plenary
+  speakerIds: []
+  location: "Main Hall"

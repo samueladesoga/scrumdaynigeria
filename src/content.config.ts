@@ -102,7 +102,7 @@ const agenda = defineCollection({
     endTime: z.string().optional(),
     title: z.string(),
     description: z.string().optional(),
-    type: z.enum(['keynote', 'session', 'panel', 'break', 'mixer', 'registration']),
+    type: z.enum(['keynote', 'session', 'panel', 'plenary', 'hackathon', 'break', 'mixer', 'registration']),
     speakerIds: z.array(z.string()).default([]),
     track: z.string().optional(),
     location: z.string().optional(),
