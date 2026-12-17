@@ -117,6 +117,24 @@ const isActive = (href: string) => {
     toggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   };
 
+  // Solid background once the page has scrolled (see .is-scrolled).
+  let ticking = false;
+  const syncScrolled = () => {
+    header?.classList.toggle('is-scrolled', window.scrollY > 8);
+    ticking = false;
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(syncScrolled);
+      }
+    },
+    { passive: true },
+  );
+  syncScrolled();
+
   toggle?.addEventListener('click', () => setOpen(!header?.classList.contains('is-open')));
   header?.querySelectorAll('.nav-list a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
   document.addEventListener('keydown', (event) => {
@@ -183,6 +201,18 @@ const isActive = (href: string) => {
     backdrop-filter: blur(16px) saturate(1.3);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     border-bottom: 1px solid var(--line);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  /* Translucent only while it floats over the hero; once content scrolls
+     beneath it (including light chapters), go near-opaque so nav stays legible. */
+  .site-header.is-scrolled {
+    background: rgb(5 9 9 / 96%);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  }
+
+  .site-header.is-scrolled .credit-strip {
+    background: rgb(11 20 19);
   }
 
   .header-wrap {
