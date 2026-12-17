@@ -1,6 +1,7 @@
 # Homepage "program" cards (dark stage section). Keep this to 2-3 entries —
 # it's a summary, not the full agenda (see agenda/agenda.yaml for that).
-# Photos live in src/assets/program/; `imageAlt` describes the photo for screen readers.
+# Photos live in src/assets/program/; `imageAlt` describes the photo for screen readers;
+# `focus` (CSS object-position) keeps people in frame when the card trims the sides.
 
 - id: mixer
   order: 1
@@ -9,6 +10,7 @@
   description: "An invitation-only evening for speakers, partners and leaders to connect before the main conference."
   image: "../assets/program/mixer-dinner.jpg"
   imageAlt: "Speakers and leaders smiling together over dinner at the pre-event mixer"
+  focus: "12% 50%"
   ctaLabel: "More Info"
   ctaHref: "/schedule"
   spotsLabel: "Strictly by Invitation"
@@ -21,6 +23,7 @@
   description: "A full day of talks, panels, and hands-on sessions on flow and value in the agentic enterprise."
   image: "../assets/program/main-day-audience.jpg"
   imageAlt: "A full ballroom of attendees listening to a session at Scrum Day Nigeria"
+  focus: "62% 50%"
   ctaLabel: "See Schedule"
   ctaHref: "/schedule"
   spotsLabel: "500+ Spots"
@@ -34,6 +37,7 @@
   description: "Four hours, small teams, one brief: build an agentic AI tool an organisation could actually use."
   image: "../assets/program/hackathon-collaboration.jpg"
   imageAlt: "Attendees collaborating around a table during a hands-on session"
+  focus: "55% 50%"
   ctaLabel: "What to expect"
   ctaHref: "/hackathon"
   spotsLabel: "100 Spots"

@@ -153,8 +153,8 @@ Astro.response.headers.set('Cache-Control', 'no-store');
     align-items: center;
     gap: 10px;
     margin: 0;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
     letter-spacing: 0.02em;
     color: var(--text-muted);
   }
@@ -169,10 +169,11 @@ Astro.response.headers.set('Cache-Control', 'no-store');
   h1 {
     max-width: 16ch;
     margin: 16px 0 0;
-    font-size: clamp(44px, 7vw, 96px);
+    font-size: var(--fs-page);
     font-variation-settings: 'wdth' 80;
-    font-weight: 800;
-    letter-spacing: -0.035em;
+    font-weight: var(--fw-display);
+    letter-spacing: -0.028em;
+    word-spacing: 0.05em;
     line-height: 0.95;
     text-wrap: balance;
   }
@@ -180,8 +181,8 @@ Astro.response.headers.set('Cache-Control', 'no-store');
   .lead {
     max-width: 56ch;
     margin: 24px 0 0;
-    font-size: clamp(18px, 1.6vw, 20px);
-    color: #c9d0cd;
+    font-size: var(--fs-lead);
+    color: var(--text-soft);
   }
 
   .lead strong {
@@ -202,7 +203,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
     padding: 0 24px;
     border: 1px solid transparent;
     border-radius: var(--radius);
-    font-weight: 600;
+    font-weight: var(--fw-strong);
     text-decoration: none;
     transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
   }
@@ -229,13 +230,13 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 
   .help {
     margin: 40px 0 0;
-    font-size: 15px;
+    font-size: var(--fs-small);
     color: var(--text-muted);
   }
 
   .help a {
     color: var(--text);
-    font-weight: 600;
+    font-weight: var(--fw-strong);
   }
 
   .help code {

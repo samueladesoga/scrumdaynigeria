@@ -183,7 +183,7 @@
       </p>
 
       <div v-if="included.length" class="included">
-        <p class="included-title">Every conference ticket includes</p>
+        <h3 class="included-title">Every conference ticket includes</h3>
         <ul>
           <li v-for="item in included" :key="item">{{ item }}</li>
         </ul>
@@ -337,7 +337,6 @@ const quoteMailto = (card) => {
 
 .head h2 {
   grid-column: 1 / 8;
-  font-size: clamp(44px, 6.4vw, 100px);
 }
 
 .subtitle {
@@ -416,8 +415,8 @@ const quoteMailto = (card) => {
   border-radius: 3px;
   background: var(--brand-lime);
   color: var(--bg);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-title);
 }
 
 .tag--quiet {
@@ -428,22 +427,22 @@ const quoteMailto = (card) => {
 
 .tier-title {
   margin: 0 0 6px;
-  font-size: 32px;
-  font-weight: 700;
+  font-size: var(--fs-title-lg);
+  font-weight: var(--fw-title);
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.12;
 }
 
 .small {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--text-muted);
 }
 
 .copy {
   margin: 20px 0 28px;
-  font-size: 16px;
-  color: #c9d0cd;
+  font-size: var(--fs-body);
+  color: var(--text-soft);
 }
 
 .price {
@@ -455,20 +454,20 @@ const quoteMailto = (card) => {
 }
 
 .price strong {
-  font-size: clamp(56px, 6vw, 80px);
+  font-size: clamp(46px, 4.2vw, 60px);
   font-variation-settings: 'wdth' 78;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: var(--fw-display);
+  letter-spacing: -0.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .price--static strong {
-  font-size: clamp(44px, 4.4vw, 60px);
+  font-size: var(--fs-figure);
 }
 
 .price s {
-  font-size: 20px;
+  font-size: var(--fs-title);
   color: var(--text-dim);
 }
 
@@ -482,8 +481,8 @@ const quoteMailto = (card) => {
 }
 
 .picker-label {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
 }
 
 .stepper {
@@ -499,7 +498,7 @@ const quoteMailto = (card) => {
   border-radius: var(--radius);
   background: transparent;
   color: var(--text);
-  font-size: 20px;
+  font-size: var(--fs-title);
   line-height: 1;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
@@ -534,19 +533,19 @@ const quoteMailto = (card) => {
 }
 
 .stepper-plus {
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--text-muted);
 }
 
 .total {
   margin: 0 0 0 auto;
-  font-size: 15px;
+  font-size: var(--fs-small);
   color: var(--text-muted);
 }
 
 .total strong {
   margin-left: 6px;
-  font-size: 20px;
+  font-size: var(--fs-title);
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -615,8 +614,8 @@ const quoteMailto = (card) => {
 }
 
 .field label {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
 }
 
 .field input {
@@ -654,7 +653,7 @@ const quoteMailto = (card) => {
 .hint,
 .error {
   margin: 14px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-small);
   text-align: center;
 }
 
@@ -673,12 +672,12 @@ const quoteMailto = (card) => {
   align-items: baseline;
   gap: 8px 24px;
   margin: 28px 0 0;
-  font-size: 16px;
+  font-size: var(--fs-body);
   color: var(--text-muted);
 }
 
 .hackathon-line a {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: var(--text);
   text-decoration: none;
   transition: color 0.2s;
@@ -709,9 +708,11 @@ const quoteMailto = (card) => {
 
 .included-title {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-title);
+  color: var(--text);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
 .included ul {
@@ -727,7 +728,7 @@ const quoteMailto = (card) => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: var(--fs-small);
 }
 
 .included li::before {

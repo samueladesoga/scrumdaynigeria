@@ -23,7 +23,7 @@ const cfs = openCallForSpeakers(site?.data.callForSpeakers);
         <div class="aside">
           {cfs.lookingFor.length > 0 && (
             <>
-              <p class="aside-label">{cfs.lookingForHeading}</p>
+              <h3 class="aside-label">{cfs.lookingForHeading}</h3>
               <ol>
                 {cfs.lookingFor.map((item) => (
                   <li>
@@ -91,8 +91,8 @@ const cfs = openCallForSpeakers(site?.data.callForSpeakers);
     border: 1px solid var(--line);
     border-radius: 3px;
     background: rgb(5 9 9 / 50%);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-strong);
   }
 
   .deadline strong {
@@ -121,22 +121,23 @@ const cfs = openCallForSpeakers(site?.data.callForSpeakers);
   }
 
   h2 {
-    font-size: clamp(52px, 7.4vw, 116px);
-    max-width: 10ch;
+    max-width: 13ch;
   }
 
   .body {
     max-width: 48ch;
     margin: 28px 0 0;
-    font-size: 18px;
-    color: #d6dbd8;
+    font-size: var(--fs-lead);
+    color: var(--text-soft);
   }
 
   .aside-label {
-    margin: 0 0 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-muted);
+    margin: 0 0 16px;
+    font-size: var(--fs-title);
+    font-weight: var(--fw-title);
+    color: var(--text);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
   }
 
   ol {
@@ -152,7 +153,7 @@ const cfs = openCallForSpeakers(site?.data.callForSpeakers);
     gap: 16px;
     padding: 16px 0;
     border-top: 1px solid rgb(243 239 230 / 25%);
-    font-size: 17px;
+    font-size: var(--fs-body);
   }
 
   li::before {

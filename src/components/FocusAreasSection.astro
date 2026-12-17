@@ -48,22 +48,22 @@ const count = words[tracks.length] ?? String(tracks.length);
     grid-template-columns: repeat(12, 1fr);
     gap: 24px;
     align-items: end;
-    margin-bottom: 72px;
+    margin-bottom: 56px;
   }
 
   h2 {
     grid-column: 1 / 8;
-    font-size: clamp(44px, 6.4vw, 100px);
   }
 
   h2 .accent-serif {
+    display: block;
     color: var(--brand-primary);
   }
 
   .head p {
     grid-column: 9 / 13;
     margin: 0;
-    font-size: 17px;
+    font-size: var(--fs-body);
     color: var(--text-muted);
   }
 
@@ -94,17 +94,17 @@ const count = words[tracks.length] ?? String(tracks.length);
   }
 
   .n {
-    font-size: 15px;
+    font-size: var(--fs-small);
     font-variant-numeric: tabular-nums;
     color: var(--text-dim);
   }
 
   h3 {
     margin: 0;
-    font-size: clamp(24px, 2.4vw, 36px);
-    font-weight: 600;
+    font-size: var(--fs-title-lg);
+    font-weight: var(--fw-title);
     letter-spacing: -0.02em;
-    line-height: 1.1;
+    line-height: 1.12;
     transition: color 0.2s;
   }
 
@@ -115,7 +115,7 @@ const count = words[tracks.length] ?? String(tracks.length);
   li p {
     margin: 0;
     max-width: 48ch;
-    font-size: 16px;
+    font-size: var(--fs-body);
     color: var(--text-muted);
   }
 

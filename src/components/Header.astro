@@ -160,8 +160,8 @@ const isActive = (href: string) => {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 12.5px;
-    font-weight: 500;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-medium);
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -189,7 +189,7 @@ const isActive = (href: string) => {
 
     .credit {
       gap: 8px;
-      font-size: 12px;
+      font-size: var(--fs-caption);
     }
   }
 
@@ -252,8 +252,8 @@ const isActive = (href: string) => {
   }
 
   .sponsor-label {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
     letter-spacing: 0.02em;
     line-height: 1;
     color: var(--text-muted);
@@ -298,8 +298,8 @@ const isActive = (href: string) => {
   .nav-list a {
     position: relative;
     color: var(--text-muted);
-    font-size: 15px;
-    font-weight: 500;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
     text-decoration: none;
     transition: color 0.2s;
   }
@@ -328,11 +328,11 @@ const isActive = (href: string) => {
   .ticket-btn {
     height: 44px;
     padding: 0 18px;
-    font-size: 15px;
+    font-size: var(--fs-small);
   }
 
   .from {
-    font-weight: 400;
+    font-weight: var(--fw-body);
     opacity: 0.85;
   }
 
@@ -438,7 +438,7 @@ const isActive = (href: string) => {
       display: block;
       padding: 14px 0;
       border-top: 1px solid var(--line);
-      font-size: 18px;
+      font-size: var(--fs-body);
       color: var(--text);
     }
 

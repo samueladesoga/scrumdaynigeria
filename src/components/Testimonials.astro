@@ -17,7 +17,7 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
     <section class="voices theme-light" aria-labelledby="voices-title">
       <div class="container grid">
         <figure class="main">
-          <span id="voices-title" class="section-label">What attendees said</span>
+          <h2 id="voices-title" class="side-title">What attendees said</h2>
           <blockquote>
             <p>{main.data.pullQuote}</p>
           </blockquote>
@@ -83,11 +83,11 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
 
   .main blockquote {
     position: relative;
-    margin-top: 56px;
-    font-size: clamp(32px, 3.4vw, 48px);
-    font-weight: 500;
+    margin-top: 40px;
+    font-size: var(--fs-statement);
+    font-weight: var(--fw-medium);
     letter-spacing: -0.02em;
-    line-height: 1.12;
+    line-height: 1.2;
     text-wrap: pretty;
   }
 
@@ -107,13 +107,13 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
     align-items: center;
     gap: 14px;
     margin-top: 36px;
-    font-size: 15px;
+    font-size: var(--fs-small);
     color: var(--text-muted);
   }
 
   .who strong {
     display: block;
-    font-weight: 600;
+    font-weight: var(--fw-strong);
     color: var(--text);
   }
 
@@ -151,14 +151,14 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
   }
 
   .side blockquote {
-    font-size: 18px;
+    font-size: var(--fs-body);
     line-height: 1.5;
     color: var(--text-soft);
   }
 
   .side .who {
     margin-top: 12px;
-    font-size: 14px;
+    font-size: var(--fs-small);
   }
 
   .side .who :global(.avatar) {

@@ -84,8 +84,8 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
     border-radius: 3px;
     background: rgb(241 91 48 / 85%);
     color: #fff;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-title);
   }
 
   .cfs {
@@ -107,8 +107,8 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
 
   .cfs-title {
     margin: 0;
-    font-size: clamp(24px, 2.2vw, 30px);
-    font-weight: 700;
+    font-size: var(--fs-title-lg);
+    font-weight: var(--fw-title);
     font-variation-settings: 'wdth' 85;
     letter-spacing: -0.02em;
     line-height: 1.05;
@@ -116,14 +116,14 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
 
   .cfs-note {
     margin: 12px 0 0;
-    font-size: 15px;
+    font-size: var(--fs-small);
     color: var(--text-muted);
   }
 
   .cfs-link {
     display: inline-flex;
     gap: 8px;
-    font-weight: 600;
+    font-weight: var(--fw-strong);
     color: var(--brand-primary);
   }
 
@@ -137,6 +137,26 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
     .speaker-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+    }
+  }
+
+  /* Two-up on phones: the card is narrow, so tighten it to keep the link on one line. */
+  @media (max-width: 480px) {
+    .slot.cfs {
+      padding: 16px;
+    }
+
+    .cfs-title {
+      font-size: var(--fs-title);
+    }
+
+    .cfs-note {
+      font-size: var(--fs-caption);
+    }
+
+    .cfs-link {
+      font-size: var(--fs-small);
+      white-space: nowrap;
     }
   }
 </style>

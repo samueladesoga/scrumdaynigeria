@@ -77,7 +77,7 @@ const splitPlus = (value: string) => {
           src={image}
           alt={imageAlt}
           widths={[800, 1280, 1920, 2400]}
-          sizes="100vw"
+          sizes="max(100vw, 640px)"
           format="webp"
           quality={78}
           loading="eager"
@@ -120,7 +120,6 @@ const splitPlus = (value: string) => {
     <div class="sub">
       {intro && <p class="intro">{intro}</p>}
       <div class="actions">
-        <a href="/schedule" class="btn btn-ghost">See the schedule</a>
         <a
           href={ticketUrl}
           target={ticketIsExternal ? '_blank' : undefined}
@@ -129,6 +128,7 @@ const splitPlus = (value: string) => {
         >
           Get your ticket <span class="arrow" aria-hidden="true">→</span>
         </a>
+        <a href="/schedule" class="btn btn-ghost">See the schedule</a>
       </div>
     </div>
 
@@ -247,9 +247,9 @@ const splitPlus = (value: string) => {
     align-items: center;
     gap: 10px 28px;
     margin: 0 0 32px;
-    font-size: 15px;
-    font-weight: 500;
-    color: #d9ded9;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    color: var(--text-soft);
   }
 
   .kicker span {
@@ -274,7 +274,7 @@ const splitPlus = (value: string) => {
 
 
   .title {
-    font-size: clamp(56px, 10vw, 160px);
+    font-size: var(--fs-hero);
     max-width: 11.5ch;
   }
 
@@ -294,9 +294,9 @@ const splitPlus = (value: string) => {
     grid-column: 1 / 7;
     max-width: 36ch;
     margin: 0;
-    font-size: 21px;
+    font-size: var(--fs-lead);
     line-height: 1.5;
-    color: #c9d0cd;
+    color: var(--text-soft);
   }
 
   .actions {
@@ -316,8 +316,8 @@ const splitPlus = (value: string) => {
   }
 
   .partners-label {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
     color: var(--text-muted);
   }
 
@@ -366,9 +366,9 @@ const splitPlus = (value: string) => {
 
   .facts dd {
     margin: 0;
-    font-size: 52px;
+    font-size: var(--fs-figure);
     font-variation-settings: 'wdth' 78;
-    font-weight: 800;
+    font-weight: var(--fw-display);
     letter-spacing: -0.03em;
     line-height: 1;
     color: var(--text);
@@ -383,11 +383,29 @@ const splitPlus = (value: string) => {
 
   .facts dt {
     margin-top: 6px;
-    font-size: 14px;
+    font-size: var(--fs-small);
     color: var(--text-muted);
   }
 
+  /* Phones: the hero is far taller than the photo, so the photo fills only the top and fades out
+     before the key numbers instead of being blown up to full height. */
   @media (max-width: 900px) {
+    .bg {
+      bottom: auto;
+      height: min(100%, 640px);
+      overflow: hidden; /* the photo is scaled up slightly; keep it inside the fade */
+    }
+
+    .bg :global(img) {
+      object-position: 80% 50%;
+    }
+
+    .bg::after {
+      background:
+        linear-gradient(90deg, rgb(5 9 9 / 60%), rgb(5 9 9 / 25%)),
+        linear-gradient(180deg, rgb(5 9 9 / 45%) 0%, rgb(5 9 9 / 45%) 45%, var(--bg) 100%);
+    }
+
     .hero {
       min-height: 0;
       padding-top: calc(var(--header-h) + 72px);

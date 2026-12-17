@@ -23,11 +23,34 @@
   --line: rgb(243 239 230 / 12%);
   --text: #f3efe6; /* warm white */
   --text-soft: #d6dbd8; /* secondary body copy */
-  --text-muted: #9aa6a4;
-  --text-dim: #66716f;
+  --text-muted: #a9b4b2;
+  --text-dim: #7f8b89; /* quietest text; still 4.5:1 on every surface */
 
   --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Source Serif 4", Georgia, serif;
+
+  /*
+   * Type scale. Every size and weight on the site comes from these roles, so importance always reads
+   * the same way: hero > page title > section heading > statement > item title > body > caption.
+   * Pick by what the text *is*, not by how big it should look; never write a raw px size in a component.
+   */
+  --fs-hero: clamp(52px, 9vw, 144px); /* homepage theme only */
+  --fs-page: clamp(46px, 6.6vw, 96px); /* h1 of every other page */
+  --fs-section: clamp(36px, 4.6vw, 66px); /* every section h2 */
+  --fs-statement: clamp(26px, 2.9vw, 42px); /* a paragraph or quote that carries a section */
+  --fs-figure: clamp(32px, 3.2vw, 46px); /* key numbers */
+  --fs-title-lg: clamp(22px, 2vw, 28px); /* h3 of a major list/card; side headings */
+  --fs-title: 20px; /* h3 of a supporting point */
+  --fs-lead: clamp(18px, 1.5vw, 21px); /* intro under a heading */
+  --fs-body: 17px;
+  --fs-small: 15px; /* metadata, nav, helper text */
+  --fs-caption: 13px; /* labels and tags; nothing goes smaller */
+
+  --fw-display: 800; /* headings and key numbers */
+  --fw-title: 700; /* item titles */
+  --fw-strong: 600; /* actions, labels, names */
+  --fw-medium: 500; /* statements, nav */
+  --fw-body: 400;
 
   --page-max: 1280px;
   --gutter: clamp(20px, 4vw, 48px);
@@ -54,11 +77,12 @@ body {
   overflow-x: hidden;
   /* clip (where supported) stops sideways overflow without making body a scroll container */
   overflow-x: clip;
+  font-size: var(--fs-body);
 }
 
 body {
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--text);
   background: var(--bg);
@@ -113,8 +137,8 @@ a {
   --line: rgb(18 22 21 / 12%);
   --text: #121615;
   --text-soft: #2c3432;
-  --text-muted: #5b6563;
-  --text-dim: #868e8b;
+  --text-muted: #4f5957;
+  --text-dim: #656e6c;
   --brand-primary-hi: var(--brand-primary-dark);
   color: var(--text);
   background: var(--bg);
@@ -141,18 +165,19 @@ a {
 .display {
   font-family: var(--font-sans);
   font-variation-settings: "wdth" 80;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.92;
+  font-weight: var(--fw-display);
+  letter-spacing: -0.028em;
+  line-height: 0.95;
   text-wrap: balance;
   margin: 0;
+  word-spacing: 0.05em;
 }
 
 /* Serif italic for a single word of emphasis inside a display headline. */
 .accent-serif {
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 400;
+  font-weight: var(--fw-body);
   letter-spacing: -0.02em;
 }
 
@@ -161,10 +186,11 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-strong);
   letter-spacing: 0.02em;
   color: var(--text-muted);
+  margin: 0;
 }
 
 .section-label::before {
@@ -172,6 +198,25 @@ a {
   width: 18px;
   height: 1.5px;
   background: var(--brand-primary);
+}
+
+h3 {
+  text-wrap: balance;
+}
+
+/* Section h2s use one size; the hero and page titles set their own. */
+h2.display {
+  font-size: var(--fs-section);
+}
+
+/* A real heading for sections led by a statement, quote or list set beside it. */
+.side-title {
+  margin: 0;
+  font-size: var(--fs-title-lg);
+  font-weight: var(--fw-title);
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 
 /* ---------- inner-page intro (schedule, speakers, blog, …) ---------- */
@@ -198,14 +243,14 @@ a {
 
 .page-intro h1 {
   margin-top: 16px;
-  font-size: clamp(52px, 8vw, 112px);
+  font-size: var(--fs-page);
 }
 
 .page-intro .lead {
   margin: 24px 0 0;
   max-width: 52ch;
-  font-size: clamp(18px, 1.6vw, 21px);
-  color: #c9d0cd;
+  font-size: var(--fs-lead);
+  color: var(--text-soft);
 }
 
 .page-body {
