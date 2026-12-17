@@ -68,6 +68,8 @@ const blog = defineCollection({
       updatedDate: z.coerce.date().optional(),
       category: z.string(),
       coverImage: image(),
+      // 'contain' shows the whole cover on white: use it for diagrams, where trimming loses meaning.
+      coverFit: z.enum(['cover', 'contain']).default('cover'),
       author: z.string().default('Scrum Day Nigeria'),
       draft: z.boolean().default(false),
     }),
@@ -132,6 +134,8 @@ const programDays = defineCollection({
       description: z.string(),
       image: image(),
       imageAlt: z.string().optional(),
+      // CSS object-position: which part of the photo to keep when the card trims it.
+      focus: z.string().default('50% 50%'),
       ctaLabel: z.string().default('More Info'),
       ctaHref: z.string().default('/schedule'),
       spotsLabel: z.string().optional(), // e.g. "200+ Spots"

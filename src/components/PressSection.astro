@@ -11,7 +11,7 @@ const articles = (await getCollection('press')).sort((a, b) => a.data.order - b.
     <section class="press theme-light" id="press" aria-labelledby="press-title">
       <div class="container">
         <div class="row">
-          <span id="press-title" class="section-label">As covered by</span>
+          <h2 id="press-title" class="side-title">As covered by</h2>
           <ul role="list">
             {articles.map((article) => (
               <li>
@@ -62,9 +62,9 @@ const articles = (await getCollection('press')).sort((a, b) => a.data.order - b.
   .outlet {
     display: block;
     font-family: var(--font-serif);
-    font-size: 26px;
+    font-size: var(--fs-title-lg);
     font-style: italic;
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     letter-spacing: -0.01em;
     color: var(--text-soft);
     transition: color 0.2s;
@@ -73,9 +73,9 @@ const articles = (await getCollection('press')).sort((a, b) => a.data.order - b.
   .headline {
     display: block;
     margin-top: 6px;
-    font-size: 14px;
+    font-size: var(--fs-small);
     line-height: 1.4;
-    color: var(--text-dim);
+    color: var(--text-muted);
     transition: color 0.2s;
   }
 
@@ -84,7 +84,7 @@ const articles = (await getCollection('press')).sort((a, b) => a.data.order - b.
   }
 
   a:hover .headline {
-    color: var(--text-muted);
+    color: var(--text);
   }
 
   @media (max-width: 900px) {

@@ -16,7 +16,8 @@ const audiences = (await getCollection('whyAttend')).sort((a, b) => a.data.order
             <ul>
               {a.data.points.map((p) => (
                 <li>
-                  <strong>{p.title}</strong> {p.body}
+                  <h3>{p.title}</h3>
+                  <p>{p.body}</p>
                 </li>
               ))}
             </ul>
@@ -40,7 +41,6 @@ const audiences = (await getCollection('whyAttend')).sort((a, b) => a.data.order
 
   h2 {
     margin-bottom: 40px;
-    font-size: clamp(40px, 5vw, 72px);
   }
 
   ul {
@@ -52,7 +52,7 @@ const audiences = (await getCollection('whyAttend')).sort((a, b) => a.data.order
   li {
     padding: 24px 0;
     border-top: 1px solid var(--line);
-    font-size: 17px;
+    font-size: var(--fs-body);
     color: var(--text-muted);
   }
 
@@ -60,14 +60,17 @@ const audiences = (await getCollection('whyAttend')).sort((a, b) => a.data.order
     border-bottom: 1px solid var(--line);
   }
 
-  strong {
-    display: block;
-    margin-bottom: 4px;
-    font-size: clamp(20px, 1.8vw, 24px);
-    font-weight: 600;
+  h3 {
+    margin: 0 0 6px;
+    font-size: var(--fs-title);
+    font-weight: var(--fw-title);
     letter-spacing: -0.015em;
     line-height: 1.2;
     color: var(--text);
+  }
+
+  p {
+    margin: 0;
   }
 
   @media (max-width: 900px) {

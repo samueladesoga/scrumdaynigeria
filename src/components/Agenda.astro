@@ -31,6 +31,9 @@ const slotsFor = (day: string) => {
 const range = (item: Item) =>
   `${item.data.startTime}${item.data.endTime ? `–${item.data.endTime}` : ''}`;
 
+// Unconfirmed slots are set quieter than confirmed sessions until their title is filled in.
+const isTba = (item: Item) => /to be announced/i.test(item.data.title);
+
 const typeLabel: Record<string, string> = { plenary: 'Everyone', hackathon: 'Hackathon' };
 
 const speakerNames = new Map<string, string>();
@@ -64,7 +67,7 @@ for (const item of items) {
                         {slot.length > 1 && range(item) !== range(slot[0]) && <span class="own-time"> · {range(item)}</span>}
                       </p>
                     )}
-                    <p class="title">{item.data.title}</p>
+                    <h3 class:list={['title', { tba: isTba(item) }]}>{item.data.title}</h3>
                     {item.data.description && <p class="desc">{item.data.description}</p>}
                     {item.data.speakerIds.length > 0 && (
                       <p class="speakers">
@@ -89,7 +92,7 @@ for (const item of items) {
   .view-all {
     display: inline-flex;
     gap: 8px;
-    font-weight: 600;
+    font-weight: var(--fw-strong);
     color: var(--brand-primary);
     text-decoration: none;
   }
@@ -99,11 +102,13 @@ for (const item of items) {
   }
 
   .day-title {
-    margin: 0 0 20px;
-    font-size: clamp(26px, 2.6vw, 36px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    font-variation-settings: 'wdth' 88;
+    margin: 0 0 32px;
+    font-size: var(--fs-statement);
+    word-spacing: 0.05em;
+    font-weight: var(--fw-display);
+    letter-spacing: -0.028em;
+    font-variation-settings: 'wdth' 80;
+    line-height: 1;
   }
 
   .agenda-list {
@@ -133,6 +138,7 @@ for (const item of items) {
     grid-template-columns: 1fr auto;
     column-gap: 16px;
     align-items: baseline;
+    align-content: start;
   }
 
   .session > :not(.type) {
@@ -151,17 +157,14 @@ for (const item of items) {
 
   .location {
     margin: 0 0 6px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-dim);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
+    letter-spacing: 0;
+    color: var(--text-muted);
   }
 
   .own-time {
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
-    text-transform: none;
   }
 
   /* Breaks are quiet rows so the sessions carry the page. */
@@ -171,48 +174,58 @@ for (const item of items) {
 
   .type-break .time,
   .type-break .title {
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
     color: var(--text-dim);
   }
 
   .type-break .desc {
     margin-top: 2px;
-    font-size: 14px;
+    font-size: var(--fs-small);
   }
 
   .time {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-strong);
     font-variant-numeric: tabular-nums;
     color: var(--brand-primary);
   }
 
   .title {
     margin: 0;
-    font-size: clamp(20px, 1.8vw, 24px);
-    font-weight: 600;
+    font-size: var(--fs-title);
+    font-weight: var(--fw-title);
     letter-spacing: -0.015em;
-    line-height: 1.25;
+    line-height: 1.2;
+  }
+
+  .session.type-keynote .title {
+    font-size: var(--fs-title-lg);
+  }
+
+  .session .title.tba {
+    font-size: var(--fs-title);
+    font-weight: var(--fw-medium);
+    color: var(--text-muted);
   }
 
   .desc {
     margin: 8px 0 0;
     max-width: 62ch;
-    font-size: 16px;
+    font-size: var(--fs-body);
     color: var(--text-muted);
   }
 
   .speakers {
     margin: 10px 0 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-strong);
     color: var(--text);
   }
 
   .type {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
     text-transform: capitalize;
     color: var(--text-dim);
     border: 1px solid var(--line);

@@ -30,8 +30,9 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
               <Image
                 src={day.data.image}
                 alt={day.data.imageAlt ?? ''}
-                widths={[480, 720, 960]}
-                sizes="(max-width: 900px) 100vw, 33vw"
+                widths={[480, 720, 960, 1280]}
+                sizes="(max-width: 900px) 100vw, 560px"
+                style={`object-position: ${day.data.focus};`}
                 loading="lazy"
               />
               <span class="date">{day.data.date}</span>
@@ -67,7 +68,6 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
 
   h2 {
     margin-top: 16px;
-    font-size: clamp(44px, 6.4vw, 100px);
   }
 
   .cards {
@@ -92,9 +92,9 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
 
   .card :global(img) {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
     width: 100%;
-    height: 100%;
+    height: 64%; /* the text sits below the photo, so faces stay clear of it */
     object-fit: cover;
     filter: saturate(0.85);
     transition: transform 0.8s, filter 0.4s;
@@ -105,7 +105,7 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(0deg, rgb(5 9 9 / 95%) 18%, rgb(5 9 9 / 10%) 65%);
+    background: linear-gradient(0deg, var(--bg) 36.5%, rgb(5 9 9 / 70%) 46%, rgb(5 9 9 / 0%) 62%);
   }
 
   .card:hover :global(img) {
@@ -119,25 +119,25 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
   }
 
   .date {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-strong);
     color: var(--brand-primary);
   }
 
   h3 {
     margin: 10px 0;
-    font-size: clamp(28px, 2.4vw, 34px);
-    font-weight: 700;
+    font-size: var(--fs-title-lg);
+    font-weight: var(--fw-title);
     font-variation-settings: 'wdth' 85;
-    letter-spacing: -0.025em;
-    line-height: 1.02;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
   }
 
   p {
     margin: 0;
     max-width: 36ch;
-    font-size: 15px;
-    color: #c3cbc8;
+    font-size: var(--fs-small);
+    color: var(--text-soft);
   }
 
   .meta {
@@ -147,11 +147,11 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     margin-top: 20px;
     padding-top: 14px;
     border-top: 1px solid var(--line);
-    font-size: 14px;
+    font-size: var(--fs-small);
   }
 
   .cta {
-    font-weight: 600;
+    font-weight: var(--fw-strong);
     white-space: nowrap;
   }
 
@@ -167,6 +167,13 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     .card {
       min-height: 440px;
       padding: 22px;
+    }
+  }
+
+  /* Tablets: full-width cards need more height, or the photo is trimmed to a strip. */
+  @media (min-width: 600px) and (max-width: 900px) {
+    .card {
+      min-height: 700px;
     }
   }
 </style>

@@ -14,16 +14,16 @@ const year = site!.data.eventDate.getUTCFullYear();
 <section class="statement" aria-labelledby="statement-title">
   <div class="container grid">
     <div class="side">
-      <span class="section-label">Why {year}</span>
+      <h2 id="statement-title" class="side-title">Why {year}</h2>
     </div>
     <div class="main">
-      <h2 id="statement-title" class="big">
+      <p class="big">
         Your teams are resilient. They ship.{' '}
         <span class="dim">But too often they get there by winging it: long hours, late defects, mounting tech debt, and value nobody can clearly name.</span>{' '}
         AI won’t fix that. It will just do it faster.{' '}
         <span class="dim">And speed up one team, and you only move the bottleneck.</span>{' '}
         Scrum Day Nigeria is a day to fix how the work gets done, before you automate it.
-      </h2>
+      </p>
 
       {
         videoId && (
@@ -95,11 +95,12 @@ const year = site!.data.eventDate.getUTCFullYear();
   }
 
   .big {
+    text-wrap: pretty;
     margin: 0;
-    font-size: clamp(30px, 3.6vw, 54px);
-    font-weight: 500;
+    font-size: var(--fs-statement);
+    font-weight: var(--fw-medium);
     letter-spacing: -0.02em;
-    line-height: 1.12;
+    line-height: 1.2;
   }
 
   .dim {
@@ -190,8 +191,8 @@ const year = site!.data.eventDate.getUTCFullYear();
 
   .play small {
     display: block;
-    font-size: 14px;
-    font-weight: 400;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-body);
     color: var(--text-muted);
   }
 
@@ -207,7 +208,7 @@ const year = site!.data.eventDate.getUTCFullYear();
 
   .fact {
     padding: 24px 20px 0 0;
-    font-size: 15px;
+    font-size: var(--fs-small);
     line-height: 1.35;
     color: var(--text-muted);
   }
@@ -220,8 +221,8 @@ const year = site!.data.eventDate.getUTCFullYear();
   .proof .year {
     display: block;
     margin-bottom: 8px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
     font-variant-numeric: tabular-nums;
     color: var(--text-dim);
   }
@@ -230,8 +231,8 @@ const year = site!.data.eventDate.getUTCFullYear();
     display: block;
     margin-bottom: 6px;
     font-variation-settings: 'wdth' 80;
-    font-size: clamp(32px, 3.4vw, 48px);
-    font-weight: 800;
+    font-size: var(--fs-figure);
+    font-weight: var(--fw-display);
     letter-spacing: -0.03em;
     line-height: 1;
     color: var(--text);
@@ -281,7 +282,7 @@ const year = site!.data.eventDate.getUTCFullYear();
 
     .play {
       padding: 20px;
-      font-size: 16px;
+      font-size: var(--fs-body);
     }
 
     .play-icon {

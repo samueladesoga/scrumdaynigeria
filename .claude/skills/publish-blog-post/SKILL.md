@@ -14,7 +14,8 @@ automatically from whatever files exist.
 1. Get or draft the content with the user: title, a 1-2 sentence description (used for previews,
    SEO, and RSS), category (e.g. "Announcement", "Recap", "Speaker Spotlight"), and the body.
 2. Get a cover image (16:9 works best, e.g. 1200x630). If none is available yet, use
-   `../../assets/placeholders/cover.svg` and tell the user to swap it in later.
+   `../../assets/placeholders/cover.svg` and tell the user to swap it in later. At least 1600px wide
+   fills the post page; smaller covers stay in the text column. For a diagram add `coverFit: contain`.
 3. Create `src/content/blog/<kebab-case-slug>.mdx` — the filename becomes the URL
    (`/blog/<slug>`), so keep it short and URL-friendly:
 
