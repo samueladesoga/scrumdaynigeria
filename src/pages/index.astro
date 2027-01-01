@@ -87,6 +87,11 @@ const structuredData = {
     url: new URL(data.ticketUrl, Astro.site).href,
   },
 };
+
+const keynotes = (await getCollection('speakers', ({ data: s }) => s.type === 'keynote'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 2)
+  .map((s) => s.data);
 ---
 
 <Layout structuredData={structuredData}>
@@ -103,6 +108,7 @@ const structuredData = {
       image={data.heroImage}
       imageAlt={data.heroImageAlt}
       facts={heroFacts}
+      keynotes={keynotes}
       heroPartners={heroPartners}
     />
     <!-- Order follows the visitor's questions: credible? why? (who?) what will I learn? can I speak?

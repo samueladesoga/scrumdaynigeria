@@ -19,6 +19,13 @@ interface Organiser {
   logo: string;
 }
 
+interface Keynote {
+  name: string;
+  role: string;
+  company: string;
+  image: ImageMetadata;
+}
+
 interface Props {
   displayDate: string;
   venueName: string;
@@ -30,6 +37,8 @@ interface Props {
   image?: ImageMetadata;
   imageAlt?: string;
   facts: Fact[];
+  /** Confirmed keynote speakers, named beside the ticket button. */
+  keynotes?: Keynote[];
   heroPartners?: HeroPartner[];
   organiser?: Organiser;
 }
@@ -45,6 +54,7 @@ const {
   image,
   imageAlt = '',
   facts,
+  keynotes = [],
   heroPartners = [],
   organiser,
 } = Astro.props;
@@ -130,6 +140,22 @@ const splitPlus = (value: string) => {
         </a>
         <a href="/schedule" class="btn btn-ghost">See the schedule</a>
       </div>
+      {
+        keynotes.length > 0 && (
+          <a class="keynotes" href="/speakers">
+            <span class="keynotes-label">{keynotes.length === 1 ? 'Keynote' : 'Keynotes'}</span>
+            {keynotes.map((k) => (
+              <span class="person">
+                <Image src={k.image} alt="" width={96} height={96} fit="cover" position="top" loading="eager" />
+                <span>
+                  <strong>{k.name}</strong>
+                  <span class="person-role">{k.role}, {k.company}</span>
+                </span>
+              </span>
+            ))}
+          </a>
+        )
+      }
     </div>
 
     {
@@ -286,6 +312,7 @@ const splitPlus = (value: string) => {
   }
 
   .sub {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: 24px;
@@ -309,6 +336,67 @@ const splitPlus = (value: string) => {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 12px;
+  }
+
+  /* Desktop: floats above the buttons, in the open space beside the headline, so the hero stays
+     one screen tall. Phones: a plain block after the buttons, which keep their place. */
+  .keynotes {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% - 20px);
+    display: grid;
+    gap: 14px;
+    width: 370px;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: rgb(5 9 9 / 82%);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color var(--t-fast);
+  }
+
+  .keynotes-label {
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
+    color: var(--text-muted);
+  }
+
+  .person {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .person :global(img) {
+    display: block;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+  }
+
+  .person strong {
+    display: block;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-title);
+    line-height: 1.25;
+  }
+
+  .person-role {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--fs-caption);
+    line-height: 1.4;
+    color: var(--text-soft);
+  }
+
+  @media (hover: hover) {
+    .keynotes:hover {
+      border-color: rgb(243 239 230 / 40%);
+    }
   }
 
   .partners {
@@ -419,6 +507,16 @@ const splitPlus = (value: string) => {
     .actions {
       grid-column: 1 / -1;
       justify-content: flex-start;
+    }
+
+    .keynotes {
+      position: static;
+      grid-column: 1 / -1;
+      width: auto;
+      margin-top: 8px;
+      padding: 0;
+      border: 0;
+      background: none;
     }
 
     .facts {
