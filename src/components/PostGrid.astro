@@ -1,0 +1,67 @@
+---
+// Posts as one large lead plus a three-column grid (phones: a compact list).
+import type { CollectionEntry } from 'astro:content';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+  lead?: boolean;
+  /** Show the author above each title instead of the category (speaker articles). */
+  byAuthor?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { posts, lead = true, byAuthor = false, headingLevel = 'h2' } = Astro.props;
+const [first, ...others] = posts;
+const rest = lead ? others : posts;
+const kicker = (p: CollectionEntry<'blog'>) => (byAuthor ? p.data.author : undefined);
+---
+
+{
+  lead && first && (
+    <div class="lead-post">
+      <PostCard post={first} variant="lead" kicker={kicker(first)} showDate={!byAuthor} headingLevel={headingLevel} />
+    </div>
+  )
+}
+<div class="grid">
+  {
+    rest.map((post, i) => (
+      <div data-reveal style={`--i:${i % 3}`}>
+        <PostCard post={post} compact kicker={kicker(post)} showDate={!byAuthor} headingLevel={headingLevel} />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .lead-post {
+    margin-bottom: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 24px;
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .lead-post {
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+</style>

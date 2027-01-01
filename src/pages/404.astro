@@ -10,18 +10,18 @@ const { nav, ticketUrl, contactEmail, displayDate, venueName } = site!.data;
 <Layout title="Page not found">
   <Header nav={nav} ticketUrl={ticketUrl} />
 
-  <main class="not-found">
-    <div class="container not-found-inner">
-      <p class="eyebrow">Error 404</p>
-      <h1>This page isn't on the agenda</h1>
+  <main id="main" tabindex="-1" class="status-page">
+    <div class="container">
+      <p class="section-label">Error 404</p>
+      <h1 class="display">This page isn't on the agenda</h1>
       <p class="lead">
         The link may be out of date, or the page may have moved. The conference is on {displayDate} at {venueName}.
       </p>
 
       <div class="actions">
-        <a href="/" class="action action-primary">Back to homepage</a>
-        <a href={ticketUrl} class="action action-secondary">Get tickets</a>
-        <a href="/schedule" class="action action-secondary">View schedule</a>
+        <a href="/" class="btn btn-primary">Back to homepage</a>
+        <a href={ticketUrl} class="btn btn-ghost">Get tickets</a>
+        <a href="/schedule" class="btn btn-ghost">View schedule</a>
       </div>
 
       <p class="help">
@@ -30,126 +30,3 @@ const { nav, ticketUrl, contactEmail, displayDate, venueName } = site!.data;
     </div>
   </main>
 </Layout>
-
-<style>
-  .not-found {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 72vh;
-    overflow: hidden;
-  }
-
-  .not-found::before {
-    content: '';
-    position: absolute;
-    inset: -30% 40% auto -20%;
-    height: 120%;
-    background: radial-gradient(closest-side, rgb(241 91 48 / 18%), transparent);
-    pointer-events: none;
-  }
-
-  .not-found-inner {
-    position: relative;
-    padding-block: clamp(72px, 9vw, 128px);
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-strong);
-    letter-spacing: 0.02em;
-    color: var(--text-muted);
-  }
-
-  .eyebrow::before {
-    content: '';
-    width: 18px;
-    height: 1.5px;
-    background: var(--brand-primary);
-  }
-
-  h1 {
-    max-width: 16ch;
-    margin: 16px 0 0;
-    font-size: var(--fs-page);
-    font-variation-settings: 'wdth' 80;
-    font-weight: var(--fw-display);
-    letter-spacing: -0.028em;
-    word-spacing: 0.05em;
-    line-height: 0.95;
-    text-wrap: balance;
-  }
-
-  .lead {
-    max-width: 56ch;
-    margin: 24px 0 0;
-    font-size: var(--fs-lead);
-    color: var(--text-soft);
-  }
-
-  .lead strong {
-    color: var(--text);
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 36px;
-  }
-
-  .action {
-    display: inline-flex;
-    align-items: center;
-    height: 52px;
-    padding: 0 24px;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    font-weight: var(--fw-strong);
-    text-decoration: none;
-    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
-  }
-
-  .action-primary {
-    background: var(--brand-primary);
-    color: #fff;
-  }
-
-  .action-primary:hover {
-    background: var(--brand-primary-hi);
-    box-shadow: 0 10px 40px -8px rgb(241 91 48 / 70%);
-  }
-
-  .action-secondary {
-    border-color: rgb(243 239 230 / 35%);
-    color: var(--text);
-  }
-
-  .action-secondary:hover {
-    border-color: var(--text);
-    background: rgb(243 239 230 / 6%);
-  }
-
-  .help {
-    margin: 40px 0 0;
-    font-size: var(--fs-small);
-    color: var(--text-muted);
-  }
-
-  .help a {
-    color: var(--text);
-    font-weight: var(--fw-strong);
-  }
-
-  .help code {
-    padding: 2px 6px;
-    border-radius: 3px;
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 0.9em;
-  }
-</style>

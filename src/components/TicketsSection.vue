@@ -11,7 +11,6 @@
         class="tiers"
         :class="{ 'tiers--single': staticCount === 0 }"
         :style="{ '--static-count': staticCount }"
-        aria-live="polite"
       >
         <article
           v-for="card in tiers"
@@ -30,7 +29,7 @@
 
             <template v-if="quoteFor(card).band">
               <div class="price">
-                <strong>{{ money(card, quoteFor(card).price) }}</strong>
+                <strong :key="quoteFor(card).price">{{ money(card, quoteFor(card).price) }}</strong>
                 <s v-if="quoteFor(card).oldPrice">{{ money(card, quoteFor(card).oldPrice) }}</s>
               </div>
               <p class="small">per person · {{ quoteFor(card).band.label.toLowerCase() }}</p>
@@ -70,9 +69,12 @@
                 <span v-if="countFor(card) >= maxCount(card)" class="stepper-plus">or more</span>
               </div>
               <p v-if="quoteFor(card).band && countFor(card) > 1" class="total">
-                Total <strong>{{ money(card, quoteFor(card).price * countFor(card)) }}</strong>
+                <span>Total <strong>{{ money(card, quoteFor(card).price * countFor(card)) }}</strong></span>
+                <span v-if="savingFor(card) > 0" class="saving">You save {{ money(card, savingFor(card)) }}</span>
               </p>
             </div>
+            <!-- One short sentence for screen readers, instead of re-reading the whole card on every change. -->
+            <p class="sr-only" aria-live="polite">{{ spokenQuote(card) }}</p>
 
             <ul class="bands" aria-label="Group pricing per person">
               <li v-for="band in card.bands" :key="band.min">
@@ -115,7 +117,7 @@
               </button>
 
               <form v-else class="buyer-form" novalidate @submit.prevent="checkout(card)">
-                <div class="field">
+                <div class="field" :class="{ invalid: errors.name }">
                   <label :for="`buyer-name-${card.id}`">Full name</label>
                   <input
                     :id="`buyer-name-${card.id}`"
@@ -124,9 +126,13 @@
                     autocomplete="name"
                     required
                     minlength="2"
+                    :aria-invalid="errors.name ? 'true' : undefined"
+                    :aria-describedby="errors.name ? `buyer-name-error-${card.id}` : undefined"
+                    @input="errors.name && validate('name')"
                   />
+                  <p v-if="errors.name" :id="`buyer-name-error-${card.id}`" class="field-error">{{ errors.name }}</p>
                 </div>
-                <div class="field">
+                <div class="field" :class="{ invalid: errors.email }">
                   <label :for="`buyer-email-${card.id}`">Email for your receipt</label>
                   <input
                     :id="`buyer-email-${card.id}`"
@@ -134,11 +140,17 @@
                     type="email"
                     autocomplete="email"
                     inputmode="email"
+                    autocapitalize="off"
+                    spellcheck="false"
                     required
+                    :aria-invalid="errors.email ? 'true' : undefined"
+                    :aria-describedby="errors.email ? `buyer-email-error-${card.id}` : undefined"
+                    @input="errors.email && validate('email')"
                   />
+                  <p v-if="errors.email" :id="`buyer-email-error-${card.id}`" class="field-error">{{ errors.email }}</p>
                 </div>
                 <button class="btn btn-primary cta" type="submit" :disabled="submitting">
-                  <template v-if="submitting">Opening secure checkout&hellip;</template>
+                  <template v-if="submitting"><span class="spinner" aria-hidden="true"></span> Opening secure checkout&hellip;</template>
                   <template v-else>
                     Pay {{ money(card, quoteFor(card).price * countFor(card)) }} <span class="arrow" aria-hidden="true">→</span>
                   </template>
@@ -258,6 +270,21 @@ const quoteFor = (card) => {
 const rangeLabel = (band) =>
   band.min === band.max ? `${band.min} ${band.min === 1 ? 'person' : 'people'}` : `${band.min}–${band.max} people`;
 
+// What the group saves in total against everyone paying today's single-ticket price.
+const savingFor = (card) => {
+  const { band, price } = quoteFor(card);
+  return band ? (priceFor(card.bands[0]).price - price) * countFor(card) : 0;
+};
+
+const spokenQuote = (card) => {
+  const { band, price } = quoteFor(card);
+  const count = countFor(card);
+  if (!band) return `${maxCount(card)} or more attendees: contact us for pricing.`;
+  return count === 1
+    ? `1 attendee, ${money(card, price)}.`
+    : `${count} attendees at ${money(card, price)} each, ${money(card, price * count)} in total.`;
+};
+
 const formatters = new Map();
 const money = (card, amount) => {
   if (!formatters.has(card.currency)) {
@@ -277,6 +304,20 @@ const submitting = ref(false);
 const checkoutError = ref('');
 const formOpen = reactive({});
 
+// Each problem is explained beside its own field, and clears as soon as it's put right.
+const errors = reactive({ name: '', email: '' });
+const validate = (field) => {
+  const value = buyer[field].trim();
+  if (field === 'name') {
+    errors.name = value.length >= 2 ? '' : 'Enter your full name.';
+  } else if (!value) {
+    errors.email = 'Enter your email address.';
+  } else {
+    errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? '' : 'Check the email address, e.g. name@company.com.';
+  }
+  return !errors[field];
+};
+
 const openForm = async (card) => {
   formOpen[card.id] = true;
   await nextTick();
@@ -287,8 +328,9 @@ const checkout = async (card) => {
   checkoutError.value = '';
   const name = buyer.name.trim();
   const email = buyer.email.trim();
-  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    checkoutError.value = 'Please enter your full name and a valid email address.';
+  const invalid = ['name', 'email'].filter((field) => !validate(field));
+  if (invalid.length) {
+    document.getElementById(`buyer-${invalid[0]}-${card.id}`)?.focus();
     return;
   }
 
@@ -325,7 +367,9 @@ const quoteMailto = (card) => {
 
 <style scoped>
 .tickets {
-  padding: clamp(96px, 11vw, 160px) 0;
+  padding: var(--section) 0;
+  /* "Get tickets" links land on the heading, not on the section's empty top padding. */
+  scroll-margin-top: calc(var(--section) * -0.7);
 }
 
 .head {
@@ -412,7 +456,7 @@ const quoteMailto = (card) => {
   display: inline-block;
   margin: 0 0 18px;
   padding: 4px 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--brand-lime);
   color: var(--bg);
   font-size: var(--fs-caption);
@@ -460,6 +504,15 @@ const quoteMailto = (card) => {
   letter-spacing: -0.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  animation: price-in var(--t) var(--ease);
+}
+
+/* The new price slides up into place when the group size changes the rate. */
+@keyframes price-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .price--static strong {
@@ -492,21 +545,28 @@ const quoteMailto = (card) => {
 }
 
 .stepper-btn {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
+  width: 44px;
+  height: 44px;
+  touch-action: manipulation;
+  border: 1px solid rgb(243 239 230 / 25%);
   border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   font-size: var(--fs-title);
   line-height: 1;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
 }
 
-.stepper-btn:hover:not(:disabled) {
-  border-color: var(--text);
-  background: rgb(243 239 230 / 6%);
+@media (hover: hover) {
+  .stepper-btn:hover:not(:disabled) {
+    border-color: var(--text);
+    background: rgb(243 239 230 / 6%);
+  }
+}
+
+.stepper-btn:active:not(:disabled) {
+  background: rgb(243 239 230 / 14%);
 }
 
 .stepper-btn:disabled {
@@ -516,8 +576,8 @@ const quoteMailto = (card) => {
 
 .stepper-input {
   width: 56px;
-  height: 40px;
-  border: 1px solid var(--line);
+  height: 44px;
+  border: 1px solid rgb(243 239 230 / 25%);
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
@@ -538,7 +598,11 @@ const quoteMailto = (card) => {
 }
 
 .total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   margin: 0 0 0 auto;
+  line-height: 1.35;
   font-size: var(--fs-small);
   color: var(--text-muted);
 }
@@ -548,6 +612,10 @@ const quoteMailto = (card) => {
   font-size: var(--fs-title);
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+.saving {
+  color: var(--text-soft);
 }
 
 /* ---- band table ---- */
@@ -573,7 +641,7 @@ const quoteMailto = (card) => {
   font-variant-numeric: tabular-nums;
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background-color var(--t-fast);
 }
 
 .band:hover {
@@ -621,18 +689,71 @@ const quoteMailto = (card) => {
 .field input {
   height: 48px;
   padding: 0 14px;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(243 239 230 / 25%);
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
   font: 400 16px var(--font-sans);
-  transition: border-color 0.2s;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 
 .field input:focus {
   outline: none;
   border-color: var(--brand-primary);
   box-shadow: 0 0 0 3px rgb(241 91 48 / 25%);
+}
+
+.invalid input {
+  border-color: #ff9a7a;
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-small);
+  color: #ff9a7a;
+}
+
+.field-error::before {
+  content: '!';
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ff9a7a;
+  color: var(--bg);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-display);
+  line-height: 1;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price strong {
+    animation: none;
+  }
+
+  .spinner {
+    animation-duration: 2.4s;
+  }
 }
 
 .buyer-form .cta {
@@ -662,7 +783,7 @@ const quoteMailto = (card) => {
 }
 
 .error {
-  color: #ff8a63;
+  color: #ff9a7a;
 }
 
 /* ---- included ---- */
@@ -754,11 +875,26 @@ const quoteMailto = (card) => {
     gap: 0;
   }
 
+  .is-single .included {
+    width: 100%;
+  }
+
+  .is-single .included ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    width: 100%;
+  }
+
   .tier {
     padding: 28px 22px;
   }
 
   .total {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
     margin-left: 0;
     flex-basis: 100%;
   }

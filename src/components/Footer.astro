@@ -36,24 +36,24 @@ const socials = [
 
 <footer class="site-footer" id="contact">
   <div class="container">
-    <p class="wordmark display" aria-label={site.eventName}>
-      {wordmark.top}<br />{wordmark.bottom} <span>{year}</span>
-    </p>
+    <div class="sign-off">
+      <p class="wordmark display" aria-label={site.eventName}>
+        {wordmark.top}<br />{wordmark.bottom} <span>{year}</span>
+      </p>
+      {
+        site.organiser && (
+          <a class="org" href={site.organiser.url} target="_blank" rel="noopener noreferrer">
+            Organised by
+            <img src={site.organiser.logo} alt={site.organiser.name} />
+          </a>
+        )
+      }
+    </div>
 
     <div class="cols">
       <div>
         <p class="title">{site.displayDate}</p>
         <p>{site.venueName}<br />{site.venueAddress}</p>
-        {
-          site.organiser && (
-            <p class="org">
-              Organised by
-              <a href={site.organiser.url} target="_blank" rel="noopener noreferrer">
-                <img src={site.organiser.logo} alt={site.organiser.name} height="22" />
-              </a>
-            </p>
-          )
-        }
       </div>
       <div>
         <p class="title">Event</p>
@@ -91,7 +91,7 @@ const socials = [
   .site-footer {
     position: relative;
     overflow: hidden;
-    padding: clamp(80px, 10vw, 120px) 0 40px;
+    padding: var(--section) 0 max(40px, env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     background: var(--bg);
     color: var(--text-muted);
@@ -166,21 +166,24 @@ const socials = [
     color: var(--text);
   }
 
-  .org {
+  /* The event and who runs it, side by side. */
+  .sign-off {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 20px !important;
-    font-size: var(--fs-caption);
-    white-space: nowrap;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+  }
+
+  .org {
+    display: grid;
+    gap: 12px;
   }
 
   .org img {
     display: block;
-    flex: none;
-    max-width: none;
-    height: 22px;
     width: auto;
+    height: clamp(48px, 5vw, 64px);
   }
 
   .base {
@@ -196,7 +199,19 @@ const socials = [
   @media (max-width: 860px) {
     .cols {
       grid-template-columns: 1fr 1fr;
-      row-gap: 40px;
+      row-gap: 32px;
+    }
+
+    /* Full-height touch targets. */
+    li a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0;
+    }
+
+    .title {
+      margin-bottom: 4px !important;
     }
   }
 </style>

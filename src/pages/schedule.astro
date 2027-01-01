@@ -10,7 +10,7 @@ const { data } = site!;
 
 <Layout title="Schedule">
   <Header nav={data.nav} ticketUrl={data.ticketUrl} />
-  <main>
+  <main id="main" tabindex="-1">
     <section class="page-intro">
       <div class="container">
         <span class="section-label">{data.displayDate} · {data.displayTime}</span>

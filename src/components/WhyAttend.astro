@@ -15,7 +15,7 @@ const audiences = (await getCollection('whyAttend')).sort((a, b) => a.data.order
             <h2 class="display">{a.data.heading}</h2>
             <ul>
               {a.data.points.map((p) => (
-                <li>
+                <li data-reveal>
                   <h3>{p.title}</h3>
                   <p>{p.body}</p>
                 </li>
@@ -30,7 +30,7 @@ const audiences = (await getCollection('whyAttend')).sort((a, b) => a.data.order
 
 <style>
   .why {
-    padding: clamp(96px, 11vw, 160px) 0;
+    padding: var(--section) 0;
   }
 
   .cols {
@@ -76,6 +76,10 @@ const audiences = (await getCollection('whyAttend')).sort((a, b) => a.data.order
   @media (max-width: 900px) {
     .cols {
       grid-template-columns: 1fr;
+    }
+
+    li {
+      padding: 18px 0;
     }
 
     h2 {

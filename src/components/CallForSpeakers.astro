@@ -52,7 +52,7 @@ const cfs = openCallForSpeakers(site?.data.callForSpeakers);
   .cfs {
     position: relative;
     overflow: hidden;
-    padding: clamp(96px, 11vw, 160px) 0;
+    padding: var(--section) 0;
     border-block: 1px solid var(--line);
   }
 
@@ -89,7 +89,7 @@ const cfs = openCallForSpeakers(site?.data.callForSpeakers);
     margin: 0 0 32px;
     padding: 8px 14px;
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     background: rgb(5 9 9 / 50%);
     font-size: var(--fs-small);
     font-weight: var(--fw-strong);

@@ -29,26 +29,49 @@ const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${data.venueNa
   </div>
 
   <div class="container content">
-    <span class="section-label">The venue</span>
     <h2 id="venue-title" class="display">{data.venueName}</h2>
-    <p class="where">{data.venueAddress} · {data.displayDate} · <span class="nowrap">{data.displayTime}</span></p>
+    <p class="where"><span>{data.venueAddress}</span> <span class="nowrap">{data.displayDate} · {data.displayTime}</span></p>
     <a class="btn btn-ghost" href={mapsUrl} target="_blank" rel="noopener noreferrer">
-      Open in Google Maps <span aria-hidden="true">↗</span>
+      Open in Google Maps <span class="arrow out" aria-hidden="true">↗</span>
     </a>
   </div>
+
+  <button type="button" class="pause" aria-label="Pause the photos" hidden><span aria-hidden="true"></span></button>
 </section>
 
 <script>
-  const root = document.querySelector('[data-venue]');
-  const slides = Array.from(root?.querySelectorAll('.slide') ?? []);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (slides.length > 1 && !reduce) {
+  const root = document.querySelector<HTMLElement>('[data-venue]');
+  const slides = [...(root?.querySelectorAll('.slide') ?? [])];
+  const button = root?.querySelector<HTMLButtonElement>('.pause');
+
+  // Cross-fade every 6 seconds, only while the section is on screen and the visitor hasn't paused it.
+  if (root && button && slides.length > 1) {
     let current = 0;
-    setInterval(() => {
-      slides[current].classList.remove('is-active');
-      current = (current + 1) % slides.length;
-      slides[current].classList.add('is-active');
-    }, 6000);
+    let visible = false;
+    let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer: number | undefined;
+
+    const sync = () => {
+      window.clearInterval(timer);
+      button.setAttribute('aria-label', playing ? 'Pause the photos' : 'Play the photos');
+      button.classList.toggle('is-paused', !playing);
+      if (!playing || !visible) return;
+      timer = window.setInterval(() => {
+        slides[current].classList.remove('is-active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('is-active');
+      }, 6000);
+    };
+
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      playing = !playing;
+      sync();
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(root);
   }
 </script>
 
@@ -65,7 +88,7 @@ const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${data.venueNa
   .slides {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: -2; /* beneath the section's own fade (.venue::before) */
   }
 
   .slides :global(.slide) {
@@ -82,27 +105,114 @@ const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${data.venueNa
     opacity: 1;
   }
 
-  .slides::after {
+  /* The room drifts very slightly against the scroll, which gives the flat photo some depth. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .slides {
+        inset: -7% 0;
+        animation-name: drift;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translateY(-5%);
+    }
+    to {
+      transform: translateY(5%);
+    }
+  }
+
+  /* Fades belong to the section, not the drifting photo, so the edges always meet the page colour. */
+  .venue::before {
     content: '';
     position: absolute;
     inset: 0;
+    z-index: -1;
     background:
       linear-gradient(90deg, rgb(5 9 9 / 92%) 0%, rgb(5 9 9 / 25%) 65%),
       linear-gradient(0deg, var(--bg), transparent 30%),
       linear-gradient(180deg, var(--bg), transparent 18%);
   }
 
+  .pause {
+    position: absolute;
+    right: max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter)));
+    bottom: 96px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgb(243 239 230 / 35%);
+    border-radius: 50%;
+    background: rgb(5 9 9 / 55%);
+    cursor: pointer;
+    transition: border-color var(--t-fast);
+  }
+
+  .pause:hover {
+    border-color: var(--text);
+  }
+
+  .pause span {
+    width: 12px;
+    height: 14px;
+    border-inline: 4px solid var(--text);
+  }
+
+  .pause.is-paused span {
+    border: 0;
+    background: var(--text);
+    clip-path: polygon(8% 0, 100% 50%, 8% 100%);
+  }
+
   .content {
     padding-block: 160px 96px;
   }
 
+  /* Phones: the text sits on a solid fade at the foot of the photo, clear of people's faces. */
+  @media (max-width: 640px) {
+    .venue::before {
+      background:
+        linear-gradient(0deg, var(--bg) 12%, rgb(5 9 9 / 88%) 42%, transparent 78%),
+        linear-gradient(180deg, var(--bg), transparent 18%);
+    }
+
+    .content {
+      padding-block: 260px 40px;
+    }
+
+    /* Place, then time, on a line each. */
+    .where span {
+      display: block;
+    }
+
+    .where span + span::before {
+      content: none;
+    }
+
+    .pause {
+      bottom: 42px;
+      width: 44px;
+      height: 44px;
+    }
+  }
+
   h2 {
     max-width: 12ch;
-    margin-top: 14px;
   }
 
   .nowrap {
     white-space: nowrap;
+  }
+
+  .where span + span::before {
+    content: '· ';
   }
 
   .where {

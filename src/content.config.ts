@@ -71,6 +71,8 @@ const blog = defineCollection({
       // 'contain' shows the whole cover on white: use it for diagrams, where trimming loses meaning.
       coverFit: z.enum(['cover', 'contain']).default('cover'),
       author: z.string().default('Scrum Day Nigeria'),
+      // Position among last edition's speakers (homepage, /speakers): lower first, then newest. /blog stays by date.
+      spotlightOrder: z.number().default(99),
       draft: z.boolean().default(false),
     }),
 });
@@ -136,8 +138,10 @@ const programDays = defineCollection({
       imageAlt: z.string().optional(),
       // CSS object-position: which part of the photo to keep when the card trims it.
       focus: z.string().default('50% 50%'),
-      ctaLabel: z.string().default('More Info'),
-      ctaHref: z.string().default('/schedule'),
+      // Where the card leads. Leave both out when there is no page with more to say: the card is then
+      // plain information, not a link.
+      ctaLabel: z.string().optional(),
+      ctaHref: z.string().optional(),
       spotsLabel: z.string().optional(), // e.g. "200+ Spots"
       priceLabel: z.string().optional(), // e.g. "Included with ticket"
       order: z.number().default(99),

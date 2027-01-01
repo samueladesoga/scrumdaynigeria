@@ -35,7 +35,7 @@ Everything editable lives under `src/content/` — no code changes needed to upd
 | `speakers` | `src/content/speakers/*.md` | One file per speaker |
 | `partners` | `src/content/partners/*.md` | Strategic/media partners & sponsors |
 | `testimonials` | `src/content/testimonials/*.md` | Attendee quotes |
-| `blog` | `src/content/blog/*.mdx` | Blog posts (powers `/blog` + RSS) |
+| `blog` | `src/content/blog/*.mdx` | Blog posts (powers `/blog` + RSS). Last edition's `Speaker Spotlight` posts also stand in for the line-up on the homepage and `/speakers` until four speakers are added |
 | `agenda` | `src/content/agenda/agenda.yaml` | The full schedule, one array |
 | `programDays` | `src/content/program-days.yaml` | Homepage day-summary cards (mixer / main day) |
 | `ticketTiers` | `src/content/ticket-tiers.yaml` | Pricing cards, grouped by `category` |

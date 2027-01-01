@@ -171,10 +171,11 @@ const splitPlus = (value: string) => {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: max(720px, 100svh);
+    /* One screen exactly: the strip above is in the flow, the menu bar floats over the photo. */
+    min-height: max(680px, calc(100svh - var(--strip-h) - 1px));
     /* Sit underneath the translucent sticky header. */
     margin-top: calc(var(--header-h) * -1);
-    padding-top: calc(var(--header-h) + 96px);
+    padding-top: calc(var(--header-h) + clamp(32px, 6vh, 88px));
     overflow: hidden;
   }
 
@@ -200,7 +201,9 @@ const splitPlus = (value: string) => {
     inset: 0;
     background:
       radial-gradient(70% 60% at 12% 100%, rgb(241 91 48 / 35%), transparent 60%),
-      linear-gradient(90deg, rgb(5 9 9 / 80%) 0%, rgb(5 9 9 / 35%) 60%, rgb(5 9 9 / 10%) 100%),
+      /* quietens the stage screen, whose lettering would otherwise show through the headline */
+      radial-gradient(34% 32% at 45% 42%, rgb(5 9 9 / 88%) 20%, transparent 100%),
+      linear-gradient(90deg, rgb(5 9 9 / 84%) 0%, rgb(5 9 9 / 46%) 55%, rgb(5 9 9 / 5%) 100%),
       linear-gradient(180deg, rgb(5 9 9 / 55%) 0%, rgb(5 9 9 / 30%) 35%, rgb(5 9 9 / 92%) 80%, var(--bg) 100%);
   }
 
@@ -246,7 +249,7 @@ const splitPlus = (value: string) => {
     flex-wrap: wrap;
     align-items: center;
     gap: 10px 28px;
-    margin: 0 0 32px;
+    margin: 0 0 24px;
     font-size: var(--fs-small);
     font-weight: var(--fw-medium);
     color: var(--text-soft);
@@ -287,12 +290,13 @@ const splitPlus = (value: string) => {
     grid-template-columns: repeat(12, 1fr);
     gap: 24px;
     align-items: end;
-    margin-top: 40px;
+    margin-top: 32px;
   }
 
   .intro {
     grid-column: 1 / 7;
-    max-width: 36ch;
+    max-width: 44ch;
+    text-wrap: pretty;
     margin: 0;
     font-size: var(--fs-lead);
     line-height: 1.5;
@@ -327,7 +331,7 @@ const splitPlus = (value: string) => {
     padding: 8px 14px;
     background: var(--text);
     border-radius: var(--radius-lg);
-    transition: transform 0.2s;
+    transition: transform var(--t) var(--ease);
   }
 
   .partners a:hover,
@@ -344,7 +348,7 @@ const splitPlus = (value: string) => {
   .facts {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    margin: 72px 0 0;
+    margin: 44px 0 0;
     border-top: 1px solid var(--line);
   }
 
@@ -352,7 +356,7 @@ const splitPlus = (value: string) => {
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
-    padding: 26px 20px 40px;
+    padding: 22px 20px 30px;
     border-right: 1px solid var(--line);
   }
 
@@ -403,12 +407,12 @@ const splitPlus = (value: string) => {
     .bg::after {
       background:
         linear-gradient(90deg, rgb(5 9 9 / 60%), rgb(5 9 9 / 25%)),
-        linear-gradient(180deg, rgb(5 9 9 / 45%) 0%, rgb(5 9 9 / 45%) 45%, var(--bg) 100%);
+        linear-gradient(180deg, rgb(5 9 9 / 40%) 0%, rgb(5 9 9 / 50%) 45%, var(--bg) 100%);
     }
 
     .hero {
       min-height: 0;
-      padding-top: calc(var(--header-h) + 72px);
+      padding-top: calc(var(--header-h) + 64px);
     }
 
     .intro,
@@ -419,11 +423,10 @@ const splitPlus = (value: string) => {
 
     .facts {
       grid-template-columns: 1fr 1fr;
-      margin-top: 56px;
     }
 
     .facts div {
-      padding: 22px 16px 28px 0;
+      padding: 20px 16px 22px 0;
     }
 
     .facts div:nth-child(2n) {
@@ -433,6 +436,31 @@ const splitPlus = (value: string) => {
 
     .facts div:nth-child(n + 3) {
       border-top: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 640px) {
+    /* Date over place, without the separating dot. */
+    .kicker {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      margin-bottom: 20px;
+    }
+
+    .kicker span:first-child {
+      color: var(--text);
+      font-weight: var(--fw-strong);
+    }
+
+    .kicker span + span::before {
+      display: none;
+    }
+
+    /* Both actions share one thumb-width row; they stack only on the narrowest phones. */
+    .actions .btn {
+      flex: 1 1 auto;
+      padding-inline: 14px;
     }
   }
 </style>

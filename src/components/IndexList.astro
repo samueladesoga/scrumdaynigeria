@@ -1,0 +1,248 @@
+---
+// Numbered, ruled list for a set of ideas (homepage themes, hackathon challenge areas).
+// Wide screens: everything open, read at a glance. Phones: titles only, each opening on tap, with
+// the first open to show how it works; otherwise six paragraphs push the rest of the page away.
+// Every item ships open, so without JavaScript nothing is hidden.
+interface Props {
+  items: { title: string; body: string; examples?: string[] }[];
+  /** `stack`: text under its title, for a list beside a heading. `row`: title left, text right. */
+  layout?: 'stack' | 'row';
+}
+
+const { items, layout = 'row' } = Astro.props;
+---
+
+<ol class:list={['index', layout]} role="list" data-index>
+  {
+    items.map((item, i) => (
+      <li data-reveal>
+        <details open>
+          <summary>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{item.title}</h3>
+            <span class="sign" aria-hidden="true" />
+          </summary>
+          <div class="body">
+            <p>{item.body}</p>
+            {item.examples && item.examples.length > 0 && (
+              <p class="examples">
+                <span>For example:</span> {item.examples.join(' · ')}
+              </p>
+            )}
+          </div>
+        </details>
+      </li>
+    ))
+  }
+</ol>
+
+<script is:inline>
+  // Runs as the list is parsed, before it is painted, so nothing visibly collapses on load.
+  (function (list) {
+    if (!list || list.dataset.ready) return;
+    list.dataset.ready = 'true';
+    var phone = matchMedia('(max-width: 900px)');
+    var items = Array.prototype.slice.call(list.querySelectorAll('details'));
+    function sync() {
+      items.forEach(function (d, i) {
+        d.open = !phone.matches || i === 0;
+        // On wide screens the titles are headings, not controls.
+        d.firstElementChild.tabIndex = phone.matches ? 0 : -1;
+      });
+    }
+    items.forEach(function (d) {
+      d.firstElementChild.addEventListener('click', function (e) {
+        if (!phone.matches) e.preventDefault();
+      });
+    });
+    phone.addEventListener('change', sync);
+    sync();
+  })(document.currentScript.previousElementSibling);
+</script>
+
+<style>
+  .index {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    interpolate-size: allow-keywords; /* lets the phone panels animate to their natural height */
+  }
+
+  li {
+    border-top: 1px solid var(--line);
+  }
+
+  li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .n {
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--fs-title-lg);
+    font-weight: var(--fw-title);
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+  }
+
+  .body p {
+    margin: 0;
+    max-width: 52ch;
+    font-size: var(--fs-body);
+    color: var(--text-muted);
+  }
+
+  .body .examples {
+    margin-top: 10px;
+    font-size: var(--fs-small);
+    color: var(--text-dim);
+  }
+
+  .examples span {
+    font-weight: var(--fw-strong);
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 901px) {
+    details {
+      position: relative;
+      padding: 28px 0 30px;
+    }
+
+    summary {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      align-items: baseline;
+      cursor: default;
+    }
+
+    .sign {
+      display: none;
+    }
+
+    .stack .body {
+      padding: 10px 0 0 56px;
+    }
+
+    /* Title left, text right: the text's column starts halfway across. */
+    .row summary {
+      position: absolute;
+      width: 50%;
+      padding-right: 24px;
+      grid-template-columns: 80px 1fr;
+    }
+
+    .row .body {
+      min-height: 2.24em; /* never shorter than a two-line title */
+      padding: 2px 0 0 calc(50% + 12px);
+    }
+
+    /* A line of stage light runs along the rule of whichever item is being read. */
+    li {
+      position: relative;
+    }
+
+    li::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--brand-primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s var(--ease);
+    }
+
+    li:hover::before {
+      transform: none;
+    }
+
+    .n {
+      transition: color var(--t);
+    }
+
+    li:hover .n {
+      color: var(--brand-primary-hi);
+    }
+  }
+
+  @media (max-width: 900px) {
+    summary {
+      display: grid;
+      grid-template-columns: 32px 1fr 20px;
+      gap: 12px;
+      align-items: center;
+      min-height: 68px;
+      padding: 16px 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    h3 {
+      font-size: var(--fs-title);
+      line-height: 1.2;
+    }
+
+    /* Plus that turns into a minus. */
+    .sign {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      justify-self: end;
+    }
+
+    .sign::before,
+    .sign::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 0;
+      width: 14px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--text-muted);
+      transition: transform var(--t) var(--ease);
+    }
+
+    .sign::after {
+      transform: rotate(90deg);
+    }
+
+    details[open] .sign::after {
+      transform: rotate(0deg);
+    }
+
+    .body {
+      padding: 0 20px 24px 44px;
+    }
+  }
+
+  @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--t) var(--ease),
+        content-visibility var(--t) allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+</style>

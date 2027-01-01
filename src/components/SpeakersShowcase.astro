@@ -1,9 +1,11 @@
 ---
-// Homepage speakers: featured speakers first (up to 8). Hidden entirely until the first speaker is
-// added (an empty grid near the top of the page reads as "nothing confirmed yet"); until then the
-// call-for-speakers section does this job.
+// Homepage speakers: featured speakers first (up to 8). Until four are announced, last year's
+// speakers follow (or, with none announced, stand in), clearly dated, as a rail of their articles: an empty grid would read as
+// "nothing confirmed yet", and no section at all leaves "who will I hear?" unanswered.
 import { getCollection, getEntry } from 'astro:content';
 import SpeakerGrid from './SpeakerGrid.astro';
+import PostCard from './PostCard.astro';
+import { pastSpeakers } from '../lib/past-speakers';
 
 const all = (await getCollection('speakers')).sort(
   (a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order
@@ -11,30 +13,83 @@ const all = (await getCollection('speakers')).sort(
 const site = await getEntry('site', 'config');
 const year = site!.data.eventDate.getUTCFullYear();
 const shown = all.slice(0, 8);
+const past = await pastSpeakers();
+const short = all.length < 4; // not yet a full row
 ---
 
-{all.length > 0 && (
-
-<section class="speakers" id="speakers" aria-labelledby="speakers-title">
-  <div class="container">
-    <div class="head">
-      <div>
-        <span class="section-label">Speakers</span>
-        <h2 id="speakers-title" class="display">On stage in {year}</h2>
+{
+  all.length > 0 && (
+    <section class="speakers" id="speakers" aria-labelledby="speakers-title">
+      <div class="container">
+        <div class="head">
+          <h2 id="speakers-title" class="display">On stage in {year}</h2>
+          <a class="btn btn-ghost" href="/speakers">
+            All speakers <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <SpeakerGrid speakers={shown} minSlots={0} more={short} />
       </div>
-      <a class="btn btn-ghost" href="/speakers">
-        All speakers <span class="arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
+    </section>
+  )
+}
+{
+  short && past.posts.length > 0 && (
+    <section class="speakers" id={all.length ? undefined : 'speakers'} aria-labelledby="past-title">
+      <div class="container">
+        <div class="head" data-reveal>
+          <div>
+            <h2 id="past-title" class={all.length ? 'side-title' : 'display'}>On stage in {past.year}</h2>
+            {!all.length && <p class="note">The {year} line-up is on its way. Meet some of the people who spoke last time.</p>}
+          </div>
+          <div class="controls" data-rail-controls="past-speakers" hidden>
+            <button type="button" aria-label="Previous speakers" data-dir="-1" disabled>
+              <span class="arrow back" aria-hidden="true">←</span>
+            </button>
+            <button type="button" aria-label="More speakers" data-dir="1">
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <ul class="rail" id="past-speakers" data-reveal role="list" tabindex="0" aria-label={`Speakers from ${past.year}`}>
+        {past.posts.map((post) => (
+          <li>
+            <PostCard post={post} kicker={post.data.author} showDate={false} headingLevel="h3" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
-    <SpeakerGrid speakers={shown} minSlots={0} />
-  </div>
-</section>
-)}
+<script>
+  // Arrow buttons for pointer users; touch users swipe the rail directly.
+  document.querySelectorAll<HTMLElement>('[data-rail-controls]').forEach((controls) => {
+    const rail = document.getElementById(controls.dataset.railControls!);
+    const buttons = [...controls.querySelectorAll<HTMLButtonElement>('button')];
+    if (!rail) return;
+    const sync = () => {
+      const end = rail.scrollWidth - rail.clientWidth;
+      controls.hidden = end < 8;
+      buttons[0].disabled = rail.scrollLeft < 8;
+      buttons[1].disabled = rail.scrollLeft > end - 8;
+    };
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    buttons.forEach((b) =>
+      b.addEventListener('click', () =>
+        rail.scrollBy({ left: Number(b.dataset.dir) * rail.clientWidth * 0.7, behavior: calm ? 'auto' : 'smooth' }),
+      ),
+    );
+    rail.addEventListener('scroll', sync, { passive: true });
+    new ResizeObserver(sync).observe(rail);
+    sync();
+  });
+</script>
 
 <style>
+  /* Follows the "Why" statement on the same dark stage, so it needs no top padding of its own. */
   .speakers {
-    padding: clamp(48px, 6vw, 80px) 0 clamp(96px, 11vw, 140px);
+    padding: 0 0 var(--section);
   }
 
   .head {
@@ -43,10 +98,58 @@ const shown = all.slice(0, 8);
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 56px;
+    margin-bottom: 40px;
   }
 
-  h2 {
-    margin-top: 16px;
+  .note {
+    max-width: 52ch;
+    margin: 18px 0 0;
+    font-size: var(--fs-lead);
+    color: var(--text-muted);
+  }
+
+  .rail > li {
+    width: clamp(264px, 74vw, 384px);
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgb(243 239 230 / 35%);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    font: 500 18px/1 var(--font-sans);
+    cursor: pointer;
+    transition: background-color var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
+  }
+
+  .controls button:hover:not(:disabled) {
+    border-color: var(--text);
+    background: rgb(243 239 230 / 8%);
+  }
+
+  .controls button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  @media (hover: none), (max-width: 640px) {
+    .controls {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .head {
+      margin-bottom: 24px;
+    }
   }
 </style>
