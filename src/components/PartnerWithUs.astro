@@ -17,7 +17,6 @@ const mailto = entry && `mailto:${site.contactEmail}?subject=${encodeURIComponen
     <section class="pitch theme-light" id="partner-with-us" aria-labelledby="pitch-title">
       <div class="container grid">
         <div class="head">
-          <span class="section-label">{entry.label}</span>
           <h2 id="pitch-title" class="display">
             {accent ? (
               <>
@@ -36,7 +35,7 @@ const mailto = entry && `mailto:${site.contactEmail}?subject=${encodeURIComponen
 
         <ul class="points">
           {entry.points.map((p, i) => (
-            <li>
+            <li data-reveal style={`--i:${i % 2}`}>
               <span class="n">{String(i + 1).padStart(2, '0')}</span>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
@@ -50,7 +49,7 @@ const mailto = entry && `mailto:${site.contactEmail}?subject=${encodeURIComponen
 
 <style>
   .pitch {
-    padding: clamp(96px, 11vw, 160px) 0;
+    padding: var(--section) 0;
   }
 
   .grid {
@@ -65,7 +64,7 @@ const mailto = entry && `mailto:${site.contactEmail}?subject=${encodeURIComponen
   }
 
   h2 {
-    margin: 20px 0 28px;
+    margin: 0 0 28px;
   }
 
   h2 .accent-serif {
@@ -128,6 +127,26 @@ const mailto = entry && `mailto:${site.contactEmail}?subject=${encodeURIComponen
   @media (max-width: 560px) {
     .points {
       grid-template-columns: 1fr;
+    }
+
+    /* Number beside its point rather than above it. */
+    li {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      align-items: baseline;
+      padding: 20px 0;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+    }
+
+    li p {
+      grid-column: 2;
+    }
+
+    .head .btn {
+      width: 100%;
     }
   }
 </style>

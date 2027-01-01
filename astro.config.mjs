@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, envField } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@astrojs/vue';
@@ -27,6 +27,35 @@ export default defineConfig({
     '/register': '/#tickets',
     '/agenda': '/schedule',
   },
+  // Fetch a page when someone hovers or touches a link to it, so it opens without a wait.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  // Downloaded at build time and served from our own domain.
+  // latin-ext carries the naira sign.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Archivo',
+      cssVariable: '--font-archivo',
+      weights: ['300 900'],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+      optimizedFallbacks: false, // measured from the widest cut, so it would oversize Arial by 30%
+      options: { experimental: { variableAxis: { wdth: [['62', '125']] } } },
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Source Serif 4',
+      cssVariable: '--font-source-serif',
+      weights: [400],
+      styles: ['italic'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Georgia', 'serif'],
+      // Just the display cut (optical size 60): the italic is only ever set large, and one cut is a
+      // fraction of the full variable file.
+      options: { experimental: { variableAxis: { opsz: ['60'] } } },
+    },
+  ],
   vite: {
     plugins: [tailwindcss()]
   },

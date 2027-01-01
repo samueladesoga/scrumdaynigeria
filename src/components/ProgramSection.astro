@@ -6,8 +6,7 @@ import { Image } from 'astro:assets';
 const days = (await getCollection('programDays')).sort((a, b) => a.data.order - b.data.order);
 const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const word = (n: number) => words[n] ?? String(n);
-const dayCount = new Set(days.map((d) => d.data.date)).size;
-const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(days.length)} ${days.length === 1 ? 'way' : 'ways'} in.`;
+const heading = `${word(days.length)} ${days.length === 1 ? 'way' : 'ways'} to take part.`;
 ---
 
 {
@@ -15,37 +14,39 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     <section class="program" id="program" aria-labelledby="program-title">
       <div class="container">
         <div class="head">
-          <div>
-            <span class="section-label">Programme</span>
-            <h2 id="program-title" class="display">{heading}</h2>
-          </div>
+          <h2 id="program-title" class="display">{heading}</h2>
           <a class="btn btn-ghost" href="/schedule">
             Full schedule <span class="arrow" aria-hidden="true">→</span>
           </a>
         </div>
 
-        <div class="cards" style={`--count: ${days.length}`}>
-          {days.map((day) => (
-            <a class="card" href={day.data.ctaHref}>
-              <Image
-                src={day.data.image}
-                alt={day.data.imageAlt ?? ''}
-                widths={[480, 720, 960, 1280]}
-                sizes="(max-width: 900px) 100vw, 560px"
-                style={`object-position: ${day.data.focus};`}
-                loading="lazy"
-              />
-              <span class="date">{day.data.date}</span>
-              <h3>{day.data.title}</h3>
-              <p>{day.data.description}</p>
-              <span class="meta">
-                <span>{day.data.spotsLabel}</span>
-                <span class="cta">
-                  {day.data.ctaLabel} <span aria-hidden="true">→</span>
+        <div class="cards" data-reveal style={`--count: ${days.length}`}>
+          {days.map((day) => {
+            const Card = day.data.ctaHref ? 'a' : 'article';
+            return (
+              <Card class="card" href={day.data.ctaHref}>
+                <Image
+                  src={day.data.image}
+                  alt={day.data.imageAlt ?? ''}
+                  widths={[480, 720, 960, 1280]}
+                  sizes="(max-width: 900px) 84vw, 560px"
+                  style={`object-position: ${day.data.focus};`}
+                  loading="lazy"
+                />
+                <span class="date">{day.data.date}</span>
+                <h3>{day.data.title}</h3>
+                <p>{day.data.description}</p>
+                <span class="meta">
+                  <span>{day.data.spotsLabel}</span>
+                  {day.data.ctaHref && (
+                    <span class="cta">
+                      {day.data.ctaLabel ?? 'Find out more'} <span class="arrow" aria-hidden="true">→</span>
+                    </span>
+                  )}
                 </span>
-              </span>
-            </a>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -54,7 +55,7 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
 
 <style>
   .program {
-    padding: clamp(96px, 11vw, 160px) 0;
+    padding: var(--section) 0;
   }
 
   .head {
@@ -64,10 +65,6 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     justify-content: space-between;
     gap: 24px;
     margin-bottom: 48px;
-  }
-
-  h2 {
-    margin-top: 16px;
   }
 
   .cards {
@@ -84,7 +81,7 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     min-height: 580px;
     padding: 28px;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: var(--radius);
     outline: 1px solid var(--line);
     color: var(--text);
     text-decoration: none;
@@ -97,7 +94,7 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     height: 64%; /* the text sits below the photo, so faces stay clear of it */
     object-fit: cover;
     filter: saturate(0.85);
-    transition: transform 0.8s, filter 0.4s;
+    transition: transform var(--t-slow) var(--ease), filter var(--t-slow);
   }
 
   .card::before {
@@ -108,7 +105,7 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     background: linear-gradient(0deg, var(--bg) 36.5%, rgb(5 9 9 / 70%) 46%, rgb(5 9 9 / 0%) 62%);
   }
 
-  .card:hover :global(img) {
+  a.card:hover :global(img) {
     transform: scale(1.04);
     filter: saturate(1.1);
   }
@@ -155,25 +152,47 @@ const heading = `${word(dayCount)} ${dayCount === 1 ? 'day' : 'days'}. ${word(da
     white-space: nowrap;
   }
 
-  .card:hover .cta {
+  .cta .arrow {
+    display: inline-block;
+    transition: transform var(--t) var(--ease);
+  }
+
+  a.card:hover .cta {
     color: var(--brand-primary-hi);
   }
 
-  @media (max-width: 900px) {
-    .cards {
-      grid-template-columns: 1fr;
-    }
-
-    .card {
-      min-height: 440px;
-      padding: 22px;
-    }
+  a.card:hover .arrow {
+    transform: translateX(4px);
   }
 
-  /* Tablets: full-width cards need more height, or the photo is trimmed to a strip. */
-  @media (min-width: 600px) and (max-width: 900px) {
+  /* Tablets and phones: swipe through the days; the next card peeks in to show there is more. */
+  @media (max-width: 900px) {
+    .cards {
+      display: flex;
+      gap: 12px;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 2px var(--gutter) 4px; /* room for the cards' outlines, which the scroller would trim */
+      scroll-padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .cards::-webkit-scrollbar {
+      display: none;
+    }
+
     .card {
-      min-height: 700px;
+      flex: none;
+      width: min(84%, 380px);
+      min-height: 480px;
+      padding: 22px;
+      scroll-snap-align: start;
+    }
+
+    .head {
+      margin-bottom: 28px;
     }
   }
 </style>

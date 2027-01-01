@@ -4,6 +4,7 @@
 // `hackathon` entry in program-days.yaml; price and the registration link from ticket-tiers.yaml.
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
+import IndexList from '../components/IndexList.astro';
 import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 
@@ -30,10 +31,10 @@ const facts = [
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Layout title="Hackathon" description={intro}>
+<Layout title="Hackathon" description={intro} image={hackathon.image}>
   <Header nav={data.nav} ticketUrl={data.ticketUrl} />
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="page-intro">
       <div class="container intro-grid">
         <div class="intro-text">
@@ -140,25 +141,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           {hackathon.examplesNote && <p>{hackathon.examplesNote}</p>}
         </div>
 
-        <ol class="area-list" role="list">
-          {
-            hackathon.challengeAreas.map((area, i) => (
-              <li>
-                <span class="n">{pad(i + 1)}</span>
-                <h3>{area.title}</h3>
-                <div class="area-body">
-                  <p>{area.focus}</p>
-                  {area.examples.length > 0 && (
-                    <p class="examples">
-                      <span>For example:</span>{' '}
-                      {area.examples.join(' · ')}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))
-          }
-        </ol>
+        <IndexList items={hackathon.challengeAreas.map((a) => ({ title: a.title, body: a.focus, examples: a.examples }))} />
 
         {
           hackathon.africanContext && (
@@ -246,7 +229,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin: 0;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: var(--radius);
     outline: 1px solid var(--line);
     background: var(--surface-2);
   }
@@ -289,7 +272,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* "Why take part": three short points above the brief, ruled off from it. */
   .why-row {
-    margin-bottom: clamp(72px, 8vw, 112px);
+    margin-bottom: var(--section-tight);
   }
 
   .why-list {
@@ -354,7 +337,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .brief,
   .areas,
   .expect {
-    padding: clamp(96px, 11vw, 160px) 0;
+    padding: var(--section) 0;
   }
 
   .grid {
@@ -421,7 +404,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--text-muted);
   }
 
-  /* ---- Challenge areas (dark): same ruled list as the homepage focus areas ---- */
+  /* ---- Challenge areas (dark): the list itself is IndexList.astro ---- */
   .head {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
@@ -441,48 +424,26 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--text-muted);
   }
 
-  .area-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .area-list li,
+  /* Same columns as IndexList's row layout, so the two line up. */
   .africa .row {
     display: grid;
-    grid-template-columns: 80px 1fr 1fr;
-    gap: 24px;
+    grid-template-columns: 80px 1fr calc(50% - 12px);
     align-items: baseline;
-    margin: 0 -16px;
-    padding: 32px 16px;
+    padding: 28px 0 30px;
     border-top: 1px solid var(--line);
-    border-radius: 4px;
-    transition: background 0.25s;
   }
 
-  .area-list li:last-child,
   .africa .row {
     border-bottom: 1px solid var(--line);
   }
 
-  .area-list li:hover,
-  .africa .row:hover {
-    background: linear-gradient(90deg, rgb(241 91 48 / 8%), transparent 70%);
-  }
-
-  .area-list h3,
   .africa h3 {
     margin: 0;
     font-size: var(--fs-title-lg);
     font-weight: var(--fw-title);
     letter-spacing: -0.02em;
     line-height: 1.12;
-    transition: color 0.2s;
-  }
-
-  .area-list li:hover h3,
-  .africa .row:hover h3 {
-    color: var(--brand-primary-hi);
+    transition: color var(--t-fast);
   }
 
   .area-body p {
@@ -554,7 +515,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* ---- To be announced + closing (dark) ---- */
   .tba {
-    padding: clamp(80px, 9vw, 128px) 0 clamp(96px, 11vw, 160px);
+    padding: var(--section-tight) 0 var(--section);
   }
 
   /* One ruled row of items separated by dots, so any number of items reads evenly. */
@@ -593,7 +554,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    margin-top: 96px;
+    margin-top: var(--section-tight);
     padding-top: 48px;
     border-top: 1px solid var(--line);
   }
@@ -625,8 +586,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       margin-top: 32px;
     }
 
-    .area-list li,
-    .africa .row {
+      .africa .row {
       grid-template-columns: 40px 1fr;
       gap: 12px 16px;
       margin: 0;

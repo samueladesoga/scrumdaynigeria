@@ -1,0 +1,155 @@
+---
+// A blog post as a cover with its title. Used on /blog, under each article, on /speakers and in
+// the homepage speaker rail. The cover keeps the same transition name everywhere, so it grows into
+// the article when opened.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  /** `lead`: large, cover beside title. `card`: cover above title; `compact` on phones sets it as a row. */
+  variant?: 'lead' | 'card';
+  compact?: boolean;
+  /** Small line above the title: the category by default. */
+  kicker?: string;
+  showDate?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, variant = 'card', compact = false, kicker = post.data.category, showDate = true, headingLevel: H = 'h2' } = Astro.props;
+const lead = variant === 'lead';
+---
+
+<a href={`/blog/${post.id}`} class:list={['post-card', variant, { compact }]}>
+  <div class="cover-wrap" style={`view-transition-name: cover-${post.id};`}>
+    <Image
+      src={post.data.coverImage}
+      alt=""
+      widths={[480, 800, 1200]}
+      sizes={lead ? '(max-width: 900px) 100vw, 720px' : '(max-width: 900px) 80vw, 400px'}
+      class:list={['cover', post.data.coverFit]}
+      loading={lead ? 'eager' : 'lazy'}
+    />
+  </div>
+  <div class="post-body">
+    <p class="category">{kicker}</p>
+    <H class="title">{post.data.title}</H>
+    {
+      showDate && (
+        <p class="date">
+          {post.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+        </p>
+      )
+    }
+  </div>
+</a>
+
+<style>
+  .post-card {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .cover-wrap {
+    overflow: hidden;
+    border-radius: var(--radius);
+    outline: 1px solid var(--line);
+  }
+
+  .cover-wrap :global(.cover) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 50% 20%; /* keep faces and titles near the top of the cover */
+    transition: transform var(--t-slow) var(--ease);
+  }
+
+  .cover-wrap :global(.cover.contain) {
+    object-fit: contain;
+    background: #fff;
+  }
+
+  .post-body {
+    padding-top: 18px;
+  }
+
+  .category {
+    margin: 0;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
+    color: var(--brand-primary);
+  }
+
+  .title {
+    margin: 6px 0 0;
+    font-size: var(--fs-title);
+    font-weight: var(--fw-title);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: pretty;
+    transition: color var(--t-fast);
+  }
+
+  .date {
+    margin: 10px 0 0;
+    font-size: var(--fs-small);
+    color: var(--text-dim);
+  }
+
+  .lead .title {
+    font-size: var(--fs-statement);
+    font-variation-settings: 'wdth' 85;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 901px) {
+    .lead {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 40px;
+      align-items: end;
+    }
+  }
+
+  @media (hover: hover) {
+    .post-card:hover :global(.cover) {
+      transform: scale(1.03);
+    }
+
+    .post-card:hover .title {
+      color: var(--brand-primary-hi);
+    }
+  }
+
+  .post-card:active .title {
+    color: var(--brand-primary-hi);
+  }
+
+  /* Phone lists: a small cover beside the title, so several posts fit on a screen. */
+  @media (max-width: 640px) {
+    .compact {
+      display: grid;
+      grid-template-columns: 124px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .compact .post-body {
+      padding-top: 0;
+    }
+
+    .compact .title {
+      font-size: var(--fs-body);
+    }
+
+    .compact .date {
+      margin-top: 6px;
+      font-size: var(--fs-caption);
+    }
+  }
+</style>

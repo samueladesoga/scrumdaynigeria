@@ -10,9 +10,11 @@ interface Props {
   cfs?: { url: string; displayDeadline: string; ctaLabel: string; closesAt: number };
   /** Fill the grid up to this many cards with placeholders (including the call-for-speakers card). */
   minSlots?: number;
+  /** Fill the rest of a short line-up's row with a "more to come" panel. */
+  more?: boolean;
 }
 
-const { speakers, cfs, minSlots = 4 } = Astro.props;
+const { speakers, cfs, minSlots = 4, more = false } = Astro.props;
 const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
 ---
 
@@ -38,6 +40,17 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
     ))
   }
   {
+    more && (
+      <div
+        class="slot more"
+        style={`--c4:${4 - (speakers.length % 4)};--c3:${3 - (speakers.length % 3)};--c2:${2 - (speakers.length % 2)}`}
+      >
+        <p class="cfs-title">More speakers to&nbsp;come.</p>
+        <p class="cfs-note">We’re adding to the line-up as speakers are confirmed.</p>
+      </div>
+    )
+  }
+  {
     cfs && (
       <a class="slot cfs" href={cfs.url} target="_blank" rel="noopener noreferrer" data-expires={cfs.closesAt}>
         <div>
@@ -45,7 +58,7 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
           <p class="cfs-note">The call for speakers closes {cfs.displayDeadline}.</p>
         </div>
         <span class="cfs-link">
-          {cfs.ctaLabel} <span aria-hidden="true">→</span>
+          {cfs.ctaLabel} <span class="arrow" aria-hidden="true">→</span>
         </span>
       </a>
     )
@@ -63,7 +76,7 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
     position: relative;
     aspect-ratio: 3 / 4;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: linear-gradient(180deg, #16211f, #0b1312);
     outline: 1px solid var(--line);
   }
@@ -81,11 +94,23 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
     left: 16px;
     bottom: 16px;
     padding: 4px 9px;
-    border-radius: 3px;
-    background: rgb(241 91 48 / 85%);
-    color: #fff;
+    border-radius: var(--radius-sm);
+    background: var(--brand-primary);
+    color: var(--on-primary);
     font-size: var(--fs-caption);
     font-weight: var(--fw-title);
+  }
+
+  .more {
+    grid-column: span var(--c4);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: auto;
+    padding: clamp(16px, 2.4vw, 32px);
+    background:
+      radial-gradient(90% 120% at 100% 100%, rgb(241 91 48 / 24%), transparent 60%),
+      var(--surface-2);
   }
 
   .cfs {
@@ -131,12 +156,20 @@ const placeholders = Math.max(0, minSlots - speakers.length - (cfs ? 1 : 0));
     .speaker-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
+    .more {
+      grid-column: span var(--c3);
+    }
   }
 
   @media (max-width: 720px) {
     .speaker-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+    }
+
+    .more {
+      grid-column: span var(--c2);
     }
   }
 

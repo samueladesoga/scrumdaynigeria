@@ -63,11 +63,35 @@ const heroFacts = [
   { value: String(focusAreaCount), label: 'themes' },
   { value: String(formatCount), label: 'ways to take part' },
 ];
+
+// Lets search engines show the date, venue and price with the result.
+const conference = tierProps.find((t) => t.bands);
+const prices = conference?.bands?.map((b) => b.price) ?? [];
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: data.eventName,
+  description: data.tagline,
+  startDate: data.eventDate.toISOString().slice(0, 10),
+  endDate: (data.eventEndDate ?? data.eventDate).toISOString().slice(0, 10),
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: data.venueName, address: `${data.venueAddress}, Nigeria` },
+  image: data.heroImage && new URL(data.heroImage.src, Astro.site).href,
+  organizer: data.organiser && { '@type': 'Organization', name: data.organiser.name, url: data.organiser.url },
+  offers: conference && {
+    '@type': 'AggregateOffer',
+    priceCurrency: conference.currency,
+    lowPrice: Math.min(...prices),
+    highPrice: Math.max(...prices),
+    url: new URL(data.ticketUrl, Astro.site).href,
+  },
+};
 ---
 
-<Layout title="Home">
+<Layout structuredData={structuredData}>
   <Header nav={data.nav} ticketUrl={data.ticketUrl} />
-  <main>
+  <main id="main" tabindex="-1">
     <Hero
       displayDate={data.displayDate}
       venueName={data.venueName}

@@ -12,6 +12,7 @@
   --brand-primary: #f15b30;
   --brand-primary-dark: #d8481f;
   --brand-primary-hi: #ff7a4d;
+  --on-primary: #140a06; /* text on orange: 5.8:1 (white would be 3.3:1, below the 4.5:1 minimum) */
   --brand-teal: #0e494f;
   --brand-teal-deep: #082f33;
   --brand-lime: #d1e27e;
@@ -26,15 +27,18 @@
   --text-muted: #a9b4b2;
   --text-dim: #7f8b89; /* quietest text; still 4.5:1 on every surface */
 
-  --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Source Serif 4", Georgia, serif;
+  /* Self-hosted at build time by Astro's fonts API (see `fonts` in astro.config.mjs). */
+  --font-sans: var(--font-archivo);
+  --font-serif: var(--font-source-serif);
 
   /*
    * Type scale. Every size and weight on the site comes from these roles, so importance always reads
    * the same way: hero > page title > section heading > statement > item title > body > caption.
    * Pick by what the text *is*, not by how big it should look; never write a raw px size in a component.
    */
-  --fs-hero: clamp(52px, 9vw, 144px); /* homepage theme only */
+  /* Homepage theme only. Also limited by screen height, so the buttons and key numbers stay on a
+     laptop's first screen. */
+  --fs-hero: clamp(52px, min(9vw, 13.5vh), 144px);
   --fs-page: clamp(46px, 6.6vw, 96px); /* h1 of every other page */
   --fs-section: clamp(36px, 4.6vw, 66px); /* every section h2 */
   --fs-statement: clamp(26px, 2.9vw, 42px); /* a paragraph or quote that carries a section */
@@ -54,10 +58,40 @@
 
   --page-max: 1280px;
   --gutter: clamp(20px, 4vw, 48px);
-  --radius: 4px;
-  --radius-lg: 8px;
+
+  /* Three corner sizes only: tags and chips, controls and photos, large panels. */
+  --radius-sm: 3px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  /* Vertical padding of a section. Major sections carry the page; tight ones support a neighbour. */
+  --section: clamp(88px, 10vw, 144px);
+  --section-tight: clamp(64px, 7vw, 96px);
+
+  /* Motion: one curve, three speeds (press and colour / movement / photography). */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 0.15s;
+  --t: 0.3s;
+  --t-slow: 0.8s;
+
   --header-h: 76px;
   --strip-h: 36px; /* "Organised by" strip at the top of the sticky header */
+}
+
+/* Stacked layouts: the theme fills the width, whatever the screen's height. */
+@media (max-width: 900px) {
+  :root {
+    --fs-hero: clamp(50px, 14.6vw, 104px);
+  }
+}
+
+/* Phones: a slimmer bar and tighter sections, so more of the screen is content. */
+@media (max-width: 640px) {
+  :root {
+    --header-h: 64px;
+    --section: 72px;
+    --section-tight: 56px;
+  }
 }
 
 * {
@@ -88,9 +122,59 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent; /* controls have their own pressed state */
 }
 
-/* Fine film grain over the dark surfaces. */
+/* Moving between pages cross-fades instead of flashing; the header holds still and a blog cover
+   grows into its article. Browsers without support simply load the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.22s;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.38s;
+    animation-timing-function: var(--ease);
+  }
+}
+
+/* First stop for keyboard users: jump past the header. */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 300;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: var(--fw-strong);
+  text-decoration: none;
+  transform: translateY(-80px);
+  transition: transform var(--t-fast);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Fine film grain over the dark surfaces. Skipped on touch devices: blending a full-screen layer
+   makes scrolling stutter on mid-range phones, and the grain is invisible at that size. */
+@media (hover: none) {
+  body::after {
+    display: none;
+  }
+}
+
 body::after {
   content: "";
   position: fixed;
@@ -104,7 +188,7 @@ body::after {
 
 ::selection {
   background: var(--brand-primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 [hidden] {
@@ -139,17 +223,13 @@ a {
   --text-soft: #2c3432;
   --text-muted: #4f5957;
   --text-dim: #656e6c;
-  --brand-primary-hi: var(--brand-primary-dark);
+  --brand-primary-hi: #bd3c16; /* orange dark enough for text on paper (5:1) */
   color: var(--text);
   background: var(--bg);
 }
 
 .theme-light .btn-ghost {
   border-color: rgb(18 22 21 / 30%);
-}
-
-.theme-light .btn-ghost:hover {
-  background: rgb(18 22 21 / 5%);
 }
 
 .container {
@@ -179,6 +259,28 @@ a {
   font-style: italic;
   font-weight: var(--fw-body);
   letter-spacing: -0.02em;
+}
+
+/* Arrows are drawn, not typed: the brand font has no arrow, so each device would pick its own.
+   The character stays in the markup for text-only readers; the mask shows just the drawing. */
+.arrow {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  vertical-align: -0.14em;
+  background: currentColor;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>') center / contain no-repeat;
+}
+
+.arrow.back {
+  rotate: 180deg;
+}
+
+.arrow.out {
+  rotate: -45deg;
 }
 
 /* Small sentence-case section label, used only where it helps orientation. */
@@ -272,17 +374,24 @@ h2.display {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+  touch-action: manipulation;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast),
+    color var(--t-fast),
+    box-shadow var(--t) var(--ease),
+    transform var(--t) var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.98);
+  transition-duration: 0.06s;
 }
 
 .btn-primary {
   background: var(--brand-primary);
-  color: #fff;
-}
-
-.btn-primary:hover {
-  background: var(--brand-primary-hi);
-  box-shadow: 0 10px 40px -8px rgb(241 91 48 / 70%);
+  color: var(--on-primary);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%);
 }
 
 .btn-ghost {
@@ -291,17 +400,143 @@ h2.display {
   background: transparent;
 }
 
-.btn-ghost:hover {
-  border-color: var(--text);
-  background: rgb(243 239 230 / 6%);
-}
-
 .btn .arrow {
-  transition: transform 0.2s;
+  transition: transform var(--t) var(--ease);
 }
 
-.btn:hover .arrow {
-  transform: translateX(4px);
+/* Hover only where there is a real pointer; on touch it would stick after a tap. */
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: #ff7a4d;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 35%),
+      0 12px 36px -12px rgb(241 91 48 / 75%);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--text);
+    background: rgb(243 239 230 / 6%);
+  }
+
+  .theme-light .btn-ghost:hover {
+    background: rgb(18 22 21 / 5%);
+  }
+
+  .btn:hover .arrow {
+    transform: translateX(4px);
+  }
+}
+
+/* ---------- rail: a row of cards that swipes, bleeding to the screen edges ---------- */
+
+.rail {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 4px max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter))) 20px;
+  scroll-padding-inline: max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter)));
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail > * {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* ---------- entrances ---------- */
+
+/* Blocks marked `data-reveal` rise into place once, as they enter the screen. Only Layout.astro's
+   script adds `.pre-reveal`, and only to blocks still below the fold, so nothing is ever hidden
+   without JavaScript or with reduced motion. */
+[data-reveal] {
+  transition:
+    opacity var(--t-slow) var(--ease),
+    translate var(--t-slow) var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.pre-reveal {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+@media print {
+  .pre-reveal {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* ---------- status pages (404, after checkout) ---------- */
+
+.status-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 72vh;
+  overflow: hidden;
+}
+
+.status-page::before {
+  content: "";
+  position: absolute;
+  inset: -30% 40% auto -20%;
+  height: 120%;
+  background: radial-gradient(closest-side, rgb(241 91 48 / 18%), transparent);
+  pointer-events: none;
+}
+
+.status-page .container {
+  position: relative;
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+.status-page h1 {
+  max-width: 16ch;
+  margin-top: 16px;
+  font-size: var(--fs-page);
+}
+
+.status-page .lead {
+  max-width: 56ch;
+  margin: 24px 0 0;
+  font-size: var(--fs-lead);
+  color: var(--text-soft);
+}
+
+.status-page strong,
+.status-page .help a {
+  color: var(--text);
+  font-weight: var(--fw-strong);
+}
+
+.status-page .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.status-page .help {
+  margin: 40px 0 0;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.status-page code {
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.9em;
 }
 
 .sr-only {

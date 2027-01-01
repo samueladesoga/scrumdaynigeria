@@ -16,7 +16,7 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
   main && (
     <section class="voices theme-light" aria-labelledby="voices-title">
       <div class="container grid">
-        <figure class="main">
+        <figure class="main" data-reveal>
           <h2 id="voices-title" class="side-title">What attendees said</h2>
           <blockquote>
             <p>{main.data.pullQuote}</p>
@@ -34,8 +34,8 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
 
         {side.length > 0 && (
           <div class="side">
-            {side.map((t) => (
-              <figure>
+            {side.map((t, i) => (
+              <figure data-reveal style={`--i:${i + 1}`}>
                 <blockquote>
                   <p>{t.data.pullQuote}</p>
                 </blockquote>
@@ -57,7 +57,7 @@ const credit = (t: (typeof quoted)[number]) => [t.data.role, t.data.company].fil
 
 <style>
   .voices {
-    padding: clamp(96px, 11vw, 160px) 0 0;
+    padding: var(--section) 0 0;
     background: var(--surface-1);
   }
 

@@ -34,28 +34,105 @@ const range = (item: Item) =>
 // Unconfirmed slots are set quieter than confirmed sessions until their title is filled in.
 const isTba = (item: Item) => /to be announced/i.test(item.data.title);
 
-const typeLabel: Record<string, string> = { plenary: 'Everyone', hackathon: 'Hackathon' };
+// A run of unannounced sessions says the same thing over and over, so it is folded into one row that
+// gives its shape ("two tracks, 6 sessions") and opens to show the timings. As titles are filled in,
+// those sessions come out of the fold by themselves.
+type Row = { kind: 'slot'; slot: Item[] } | { kind: 'fold'; slots: Item[][] };
+const isOpenSession = (slot: Item[]) => slot.every((i) => i.data.type === 'session' && isTba(i));
+const isBreak = (slot: Item[]) => slot.every((i) => i.data.type === 'break');
+
+const rowsFor = (day: string): Row[] => {
+  const slots = slotsFor(day);
+  const rows: Row[] = [];
+  for (let i = 0; i < slots.length; i++) {
+    let end = i; // last unannounced slot of the run starting here, looking past breaks between them
+    if (isOpenSession(slots[i])) {
+      for (let j = i + 1; j < slots.length && (isOpenSession(slots[j]) || isBreak(slots[j])); j++) {
+        if (isOpenSession(slots[j])) end = j;
+      }
+    }
+    if (end > i) {
+      rows.push({ kind: 'fold', slots: slots.slice(i, end + 1) });
+      i = end;
+    } else {
+      rows.push({ kind: 'slot', slot: slots[i] });
+    }
+  }
+  return rows;
+};
+
+const numbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const inWords = (n: number) => numbers[n] ?? String(n);
+const describeFold = (slots: Item[][]) => {
+  const sessions = slots.filter(isOpenSession);
+  const total = sessions.flat().length;
+  const tracks = Math.max(...sessions.map((s) => s.length));
+  const rooms = [...new Set(sessions.flat().map((i) => i.data.location).filter(Boolean))];
+  const title = `${inWords(total)} sessions${tracks > 1 ? ` across ${inWords(tracks)} tracks` : ''}`;
+  return {
+    time: `${sessions[0][0].data.startTime}–${sessions.at(-1)![0].data.endTime ?? ''}`,
+    title: title[0].toUpperCase() + title.slice(1),
+    rooms: rooms.join(' and '),
+  };
+};
+
+// Only the formats worth spotting at a glance get a tag; on an ordinary session or the registration
+// desk it would repeat the title.
+const typeLabel: Record<string, string> = { keynote: 'Keynote', panel: 'Panel', plenary: 'Everyone', mixer: 'Mixer' };
 
 const speakerNames = new Map<string, string>();
 for (const item of items) {
   for (const id of item.data.speakerIds) {
     if (speakerNames.has(id)) continue;
     const speaker = await getEntry('speakers', id);
-    if (speaker) speakerNames.set(id, speaker.data.name);
+    if (speaker) speakerNames.set(id, item.data.type === 'keynote' ? `${speaker.data.name}, ${speaker.data.role}, ${speaker.data.company}` : speaker.data.name);
   }
 }
 ---
 
 <section id="schedule" class="agenda container">
-  {showViewAll && <a href="/schedule" class="view-all">Full schedule <span aria-hidden="true">→</span></a>}
+  {showViewAll && <a href="/schedule" class="view-all">Full schedule <span class="arrow" aria-hidden="true">→</span></a>}
 
-  {days.map((day) => {
-    const slots = slotsFor(day);
-    return (
-      <div class="day-block">
-        <h2 class="day-title">{slots[0][0].data.dayLabel}</h2>
-        <ol class="agenda-list">
-          {slots.map((slot) => (
+  {days.map((day) => (
+    <div class="day-block">
+      <h2 class="day-title">{slotsFor(day)[0][0].data.dayLabel}</h2>
+      <ol class="agenda-list" role="list">
+        {rowsFor(day).map((row) => {
+          if (row.kind === 'fold') {
+            const fold = describeFold(row.slots);
+            return (
+              <li class="slot fold">
+                <span class="time">{fold.time}</span>
+                <div>
+                  {fold.rooms && <p class="location">{fold.rooms}</p>}
+                  <h3 class="title">{fold.title}</h3>
+                  <p class="desc">Titles and speakers appear here as they are confirmed.</p>
+                  <details>
+                    <summary>
+                      <span class="when-closed">Show the timings</span>
+                      <span class="when-open">Hide the timings</span>
+                    </summary>
+                    <ol class="timings" role="list">
+                      {row.slots.map((slot) => (
+                        <li class:list={{ quiet: isBreak(slot) }}>
+                          <span>{range(slot[0])}</span>
+                          <span>
+                            {isBreak(slot)
+                              ? slot[0].data.title
+                              : slot.length > 1
+                                ? `${inWords(slot.length)[0].toUpperCase()}${inWords(slot.length).slice(1)} sessions side by side`
+                                : 'One session'}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                </div>
+              </li>
+            );
+          }
+          const { slot } = row;
+          return (
             <li class={`slot type-${slot[0].data.type}${slot.length > 1 ? ' parallel' : ''}`}>
               <span class="time">{range(slot[0])}</span>
               <div class="sessions" style={`--cols: ${slot.length}`}>
@@ -74,18 +151,16 @@ for (const item of items) {
                         {item.data.speakerIds.map((id) => speakerNames.get(id)).filter(Boolean).join(', ')}
                       </p>
                     )}
-                    {item.data.type !== 'break' && (
-                      <span class="type">{typeLabel[item.data.type] ?? item.data.type}</span>
-                    )}
+                    {typeLabel[item.data.type] && <span class="type">{typeLabel[item.data.type]}</span>}
                   </div>
                 ))}
               </div>
             </li>
-          ))}
-        </ol>
-      </div>
-    );
-  })}
+          );
+        })}
+      </ol>
+    </div>
+  ))}
 </section>
 
 <style>
@@ -118,7 +193,7 @@ for (const item of items) {
     border-top: 1px solid var(--line);
   }
 
-  .agenda-list li {
+  .slot {
     display: grid;
     grid-template-columns: 160px 1fr;
     gap: 24px;
@@ -145,6 +220,12 @@ for (const item of items) {
     grid-column: 1;
   }
 
+  /* The tag only shares the top line; text below it gets the full width. */
+  .session > .desc,
+  .session > .speakers {
+    grid-column: 1 / -1;
+  }
+
   .session > .type {
     grid-column: 2;
     grid-row: 1;
@@ -168,7 +249,7 @@ for (const item of items) {
   }
 
   /* Breaks are quiet rows so the sessions carry the page. */
-  .agenda-list li.type-break {
+  .slot.type-break {
     padding: 12px 0;
   }
 
@@ -209,6 +290,65 @@ for (const item of items) {
     color: var(--text-muted);
   }
 
+  .fold summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 4px;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-strong);
+    color: var(--brand-primary-hi);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fold summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    transition: transform var(--t) var(--ease);
+  }
+
+  .fold details[open] summary::after {
+    margin-top: 4px;
+    transform: rotate(225deg);
+  }
+
+  .fold details[open] .when-closed,
+  .fold details:not([open]) .when-open {
+    display: none;
+  }
+
+  .timings {
+    max-width: 480px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timings li {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 16px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timings .quiet {
+    color: var(--text-dim);
+  }
+
   .desc {
     margin: 8px 0 0;
     max-width: 62ch;
@@ -229,7 +369,7 @@ for (const item of items) {
     text-transform: capitalize;
     color: var(--text-dim);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     padding: 3px 8px;
   }
 
@@ -242,9 +382,15 @@ for (const item of items) {
   }
 
   @media (max-width: 640px) {
-    .agenda-list li {
+    .slot {
       grid-template-columns: 1fr;
       gap: 8px;
+      padding: 22px 0;
+    }
+
+    /* Breaks fit on one line: time, then what it is. */
+    .slot.type-break {
+      grid-template-columns: 104px 1fr;
     }
 
     .sessions {

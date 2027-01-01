@@ -7,7 +7,7 @@
 
 - id: details
   # Page intro and search description. The homepage card uses the shorter line in program-days.yaml.
-  intro: "Four hours, small teams, one brief: build an agentic AI tool an organisation could actually use. What gets built goes into a free library for organisations to copy, adapt and use."
+  intro: "One week, small teams, one brief: build an agentic AI tool an organisation could actually use. The hackathon starts a week before Scrum Day Nigeria and concludes at the event. What gets built goes into a free library for organisations to copy, adapt and use."
   # A Scrum Day Nigeria roundtable until there are photos from the first hackathon (2027).
   image: "../assets/event-photos/08-roundtable-discussion.jpg"
   imageAlt: "Scrum Day Nigeria attendees working through a problem together around a table"
@@ -72,6 +72,7 @@
 
   # Shown as "Details to be announced". Remove an item (or move it into the content above) once it's decided.
   toBeAnnounced:
+    - "Start date"
     - "Team size"
     - "Who can take part"
     - "What to bring"

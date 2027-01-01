@@ -3,18 +3,23 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import SpeakerGrid from '../components/SpeakerGrid.astro';
 import { getCollection, getEntry } from 'astro:content';
+import PostGrid from '../components/PostGrid.astro';
+import { pastSpeakers } from '../lib/past-speakers';
 import { openCallForSpeakers } from '../lib/call-for-speakers';
 
 const site = await getEntry('site', 'config');
 const { data } = site!;
 const speakers = (await getCollection('speakers')).sort((a, b) => a.data.order - b.data.order);
 const cfs = openCallForSpeakers(data.callForSpeakers);
+// Until four are announced, also show who spoke last time rather than a row of empty frames.
+const past = await pastSpeakers();
+const showPast = speakers.length < 4 && past.posts.length > 0;
 ---
 
 <Layout title="Speakers">
   <Header nav={data.nav} ticketUrl={data.ticketUrl} />
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="page-intro">
       <div class="container">
         <span class="section-label">{data.eventName}</span>
@@ -31,8 +36,30 @@ const cfs = openCallForSpeakers(data.callForSpeakers);
 
     <section class="page-body" aria-label="Event speakers">
       <div class="container">
-        <SpeakerGrid speakers={speakers} cfs={cfs} minSlots={speakers.length ? 0 : 4} />
+        {
+          (speakers.length > 0 || !showPast) && (
+            <SpeakerGrid speakers={speakers} cfs={cfs} minSlots={speakers.length ? 0 : 4} more={speakers.length > 0 && speakers.length < 4 && !cfs} />
+          )
+        }
+        {
+          showPast && (
+            <div class:list={{ past: speakers.length > 0 }}>
+              <h2 class="side-title past-title">On stage in {past.year}</h2>
+              <PostGrid posts={past.posts} byAuthor headingLevel="h3" />
+            </div>
+          )
+        }
       </div>
     </section>
   </main>
 </Layout>
+
+<style>
+  .past {
+    margin-top: var(--section-tight);
+  }
+
+  .past-title {
+    margin-bottom: 28px;
+  }
+</style>

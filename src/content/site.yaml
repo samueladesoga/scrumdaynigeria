@@ -9,7 +9,7 @@ config:
   # src/assets/event-photos/.
   heroImage: "../assets/event-photos/05-panel-audience-wide.jpg"
   heroImageAlt: "A packed ballroom watching a panel on the main stage at Scrum Day Nigeria"
-  tagline: "Flow and Value in the Agentic Enterprise: a one-day conference and hackathon in Lagos on 15 April 2027, for 500+ product, delivery and engineering practitioners."
+  tagline: "Flow and Value in the Agentic Enterprise: a one-day conference in Lagos on 15 April 2027, concluding a week-long hackathon, for 500+ product, delivery and engineering practitioners."
   eventDate: 2027-04-15
   displayDate: "15 April 2027"
   displayTime: "9am–5pm"
@@ -17,7 +17,8 @@ config:
   venueAddress: "Victoria Island, Lagos"
   ticketUrl: "/#tickets" # all "Get Tickets" buttons go to the pricing section; payment links live in ticket-tiers.yaml
   contactEmail: "info@scrumday.ng"
-  # Credited as "Organised by" in the sticky header strip (every page) and the footer. Not repeated in
+  # Credited as "Organised by" in the sticky header strip and the footer (every page), and in a
+  # panel under the headline partner on the homepage. Not repeated in
   # the hero, which sits directly under the strip.
   organiser:
     name: "ValueHut Consulting"
@@ -28,9 +29,9 @@ config:
     expectedParticipants: "500+"
     speakers: "15+"
 
-  social: # TODO: confirm real handles — these are placeholders
+  social:
     instagram: "https://instagram.com/scrumdayng"
-    linkedin: "https://linkedin.com/company/scrumdaynigeria"
+    linkedin: "https://www.linkedin.com/company/scrumdaynigeria/"
 
   nav:
     - label: Schedule

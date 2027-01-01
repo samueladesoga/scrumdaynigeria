@@ -1,6 +1,7 @@
 ---
 // The year's focus areas as a ruled index (not cards). Content: src/content/learning-tracks.yaml.
 import { getCollection } from 'astro:content';
+import IndexList from './IndexList.astro';
 
 const tracks = (await getCollection('learningTracks')).sort((a, b) => a.data.order - b.data.order);
 const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
@@ -23,15 +24,9 @@ const count = words[tracks.length] ?? String(tracks.length);
           </p>
         </div>
 
-        <ol class="list">
-          {tracks.map((track, index) => (
-            <li>
-              <span class="n">{String(index + 1).padStart(2, '0')}</span>
-              <h3>{track.data.title}</h3>
-              <p>{track.data.description}</p>
-            </li>
-          ))}
-        </ol>
+        <div class="list">
+          <IndexList layout="stack" items={tracks.map((t) => ({ title: t.data.title, body: t.data.description }))} />
+        </div>
       </div>
     </section>
   )
@@ -39,20 +34,26 @@ const count = words[tracks.length] ?? String(tracks.length);
 
 <style>
   .themes {
-    padding: clamp(96px, 11vw, 160px) 0;
+    padding: var(--section) 0;
     background: var(--surface-1);
   }
 
-  .head {
+  /* Wide screens: the question stays in view while the six answers scroll past it. */
+  .container {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: 24px;
-    align-items: end;
-    margin-bottom: 56px;
+    align-items: start;
   }
 
-  h2 {
-    grid-column: 1 / 8;
+  .head {
+    grid-column: 1 / 7;
+    position: sticky;
+    top: calc(var(--header-h) + var(--strip-h) + 48px);
+  }
+
+  .list {
+    grid-column: 7 / 13;
   }
 
   h2 .accent-serif {
@@ -61,79 +62,24 @@ const count = words[tracks.length] ?? String(tracks.length);
   }
 
   .head p {
-    grid-column: 9 / 13;
-    margin: 0;
-    font-size: var(--fs-body);
-    color: var(--text-muted);
-  }
-
-  .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  li {
-    display: grid;
-    grid-template-columns: 80px 1fr 1fr;
-    gap: 24px;
-    align-items: baseline;
-    margin: 0 -16px;
-    padding: 32px 16px;
-    border-top: 1px solid var(--line);
-    border-radius: 4px;
-    transition: background 0.25s;
-  }
-
-  li:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
-  li:hover {
-    background: linear-gradient(90deg, rgb(241 91 48 / 8%), transparent 70%);
-  }
-
-  .n {
-    font-size: var(--fs-small);
-    font-variant-numeric: tabular-nums;
-    color: var(--text-dim);
-  }
-
-  h3 {
-    margin: 0;
-    font-size: var(--fs-title-lg);
-    font-weight: var(--fw-title);
-    letter-spacing: -0.02em;
-    line-height: 1.12;
-    transition: color 0.2s;
-  }
-
-  li:hover h3 {
-    color: var(--brand-primary-hi);
-  }
-
-  li p {
-    margin: 0;
-    max-width: 48ch;
+    max-width: 42ch;
+    margin: 28px 0 0;
     font-size: var(--fs-body);
     color: var(--text-muted);
   }
 
   @media (max-width: 900px) {
-    h2,
-    .head p {
+    .head,
+    .list {
       grid-column: 1 / -1;
     }
 
-    li {
-      grid-template-columns: 40px 1fr;
-      gap: 12px 16px;
-      padding: 24px 0;
-      margin: 0;
+    .head {
+      position: static;
     }
 
-    li p {
-      grid-column: 2;
+    .head p {
+      margin-top: 20px;
     }
   }
 </style>

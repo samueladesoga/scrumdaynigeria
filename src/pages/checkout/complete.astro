@@ -55,12 +55,12 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 <Layout title={result.state === 'success' ? "You're booked" : 'Payment status'}>
   <Header nav={nav} ticketUrl={ticketUrl} />
 
-  <main class="checkout">
-    <div class="container checkout-inner">
+  <main id="main" tabindex="-1" class="status-page">
+    <div class="container">
       {result.state === 'success' && (
         <>
-          <p class="eyebrow">Payment confirmed</p>
-          <h1>You're coming to {eventName}!</h1>
+          <p class="section-label">Payment confirmed</p>
+          <h1 class="display">You're coming to {eventName}!</h1>
           <p class="lead">
             We've received {result.amount}
             {result.attendees && <> for {result.attendees} {result.attendees === '1' ? 'attendee' : 'attendees'}</>}.
@@ -76,8 +76,8 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 
       {result.state === 'pending' && (
         <>
-          <p class="eyebrow">Payment in progress</p>
-          <h1>We're still waiting on your bank</h1>
+          <p class="section-label">Payment in progress</p>
+          <h1 class="display">We're still waiting on your bank</h1>
           <p class="lead">
             Your payment hasn't completed yet. If you finished paying, give it a minute and refresh this page; you'll
             also get an email receipt once it clears.
@@ -87,16 +87,16 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 
       {result.state === 'failed' && (
         <>
-          <p class="eyebrow">Payment not completed</p>
-          <h1>Your payment didn't go through</h1>
+          <p class="section-label">Payment not completed</p>
+          <h1 class="display">Your payment didn't go through</h1>
           <p class="lead">No money has been taken for this attempt. You can try again with the same or another card.</p>
         </>
       )}
 
       {result.state === 'unknown' && (
         <>
-          <p class="eyebrow">Payment status</p>
-          <h1>We couldn't check this payment</h1>
+          <p class="section-label">Payment status</p>
+          <h1 class="display">We couldn't check this payment</h1>
           <p class="lead">
             If you've paid, look out for a receipt from Paystack in your inbox. Otherwise, you can start again below.
           </p>
@@ -106,13 +106,13 @@ Astro.response.headers.set('Cache-Control', 'no-store');
       <div class="actions">
         {result.state === 'success' ? (
           <>
-            <a href="/schedule" class="action action-primary">View the schedule</a>
-            <a href="/" class="action action-secondary">Back to homepage</a>
+            <a href="/schedule" class="btn btn-primary">View the schedule</a>
+            <a href="/" class="btn btn-ghost">Back to homepage</a>
           </>
         ) : (
           <>
-            <a href="/#tickets" class="action action-primary">Back to tickets</a>
-            <a href="/" class="action action-secondary">Homepage</a>
+            <a href="/#tickets" class="btn btn-primary">Back to tickets</a>
+            <a href="/" class="btn btn-ghost">Homepage</a>
           </>
         )}
       </div>
@@ -124,126 +124,3 @@ Astro.response.headers.set('Cache-Control', 'no-store');
     </div>
   </main>
 </Layout>
-
-<style>
-  .checkout {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 72vh;
-    overflow: hidden;
-  }
-
-  .checkout::before {
-    content: '';
-    position: absolute;
-    inset: -30% 40% auto -20%;
-    height: 120%;
-    background: radial-gradient(closest-side, rgb(241 91 48 / 18%), transparent);
-    pointer-events: none;
-  }
-
-  .checkout-inner {
-    position: relative;
-    padding-block: clamp(72px, 9vw, 128px);
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-strong);
-    letter-spacing: 0.02em;
-    color: var(--text-muted);
-  }
-
-  .eyebrow::before {
-    content: '';
-    width: 18px;
-    height: 1.5px;
-    background: var(--brand-primary);
-  }
-
-  h1 {
-    max-width: 16ch;
-    margin: 16px 0 0;
-    font-size: var(--fs-page);
-    font-variation-settings: 'wdth' 80;
-    font-weight: var(--fw-display);
-    letter-spacing: -0.028em;
-    word-spacing: 0.05em;
-    line-height: 0.95;
-    text-wrap: balance;
-  }
-
-  .lead {
-    max-width: 56ch;
-    margin: 24px 0 0;
-    font-size: var(--fs-lead);
-    color: var(--text-soft);
-  }
-
-  .lead strong {
-    color: var(--text);
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 36px;
-  }
-
-  .action {
-    display: inline-flex;
-    align-items: center;
-    height: 52px;
-    padding: 0 24px;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    font-weight: var(--fw-strong);
-    text-decoration: none;
-    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
-  }
-
-  .action-primary {
-    background: var(--brand-primary);
-    color: #fff;
-  }
-
-  .action-primary:hover {
-    background: var(--brand-primary-hi);
-    box-shadow: 0 10px 40px -8px rgb(241 91 48 / 70%);
-  }
-
-  .action-secondary {
-    border-color: rgb(243 239 230 / 35%);
-    color: var(--text);
-  }
-
-  .action-secondary:hover {
-    border-color: var(--text);
-    background: rgb(243 239 230 / 6%);
-  }
-
-  .help {
-    margin: 40px 0 0;
-    font-size: var(--fs-small);
-    color: var(--text-muted);
-  }
-
-  .help a {
-    color: var(--text);
-    font-weight: var(--fw-strong);
-  }
-
-  .help code {
-    padding: 2px 6px;
-    border-radius: 3px;
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 0.9em;
-  }
-</style>

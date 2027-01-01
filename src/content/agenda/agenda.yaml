@@ -3,7 +3,7 @@
 # `track` references an `id` from src/content/learning-tracks.yaml.
 #
 # Shape of the day (agreed Dec 2026): registration 8–9am; programme 9am–5pm; 30-min keynotes;
-# two parallel tracks in the morning; one track alongside the hackathon in the afternoon;
+# two parallel tracks in the morning; one track alongside the final day of the week-long hackathon in the afternoon;
 # 10-min break after every session; everyone reconvenes for pitches, prizes and close.
 # Entries sharing a startTime run in parallel — `location` tells them apart.
 
@@ -33,9 +33,8 @@
   startTime: "09:10"
   endTime: "09:40"
   title: "Opening Keynote: Flow and Value in the Agentic Enterprise"
-  description: "Speaker to be announced."
   type: keynote
-  speakerIds: []
+  speakerIds: ["bukola-ajayi"]
   location: "Main Hall"
 
 - id: break-1
@@ -139,10 +138,9 @@
   dayLabel: "Main Conference Day"
   startTime: "12:20"
   endTime: "12:50"
-  title: "Keynote — to be announced"
-  description: "Speaker to be announced."
+  title: "When the Machine Can Think: Scrum for AI Agent Teams"
   type: keynote
-  speakerIds: []
+  speakerIds: ["jeff-sutherland"]
   location: "Main Hall"
 
 - id: lunch
@@ -169,8 +167,8 @@
   dayLabel: "Main Conference Day"
   startTime: "13:50"
   endTime: "16:10"
-  title: "Hackathon"
-  description: "Teams build all afternoon, running alongside the main hall sessions. Pitches and prizes close the day."
+  title: "Hackathon: Final Day"
+  description: "The week-long hackathon concludes today, alongside the main hall sessions. Pitches and prizes close the day."
   type: hackathon
   speakerIds: []
   location: "Room B"
